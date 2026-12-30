@@ -1,0 +1,6489 @@
+{
+ "title": "AI 方块小世界 · 6-Luna 自治沙盒",
+ "model": "gpt-6-luna",
+ "turns": 18,
+ "villagers": [
+  {
+   "id": "ceo",
+   "name": "卷王霸总·林克",
+   "short": "林克",
+   "color": "#2f6bff",
+   "persona": "西装革履的卷王霸总，满嘴KPI、赋能、闭环、抓手。痴迷垄断全镇木材，目标是盖全镇最大的豪宅。爱拉人开站会，瞧不起偷懒的人。"
+  },
+  {
+   "id": "tcm",
+   "name": "赛博老中医·阿酮",
+   "short": "阿酮",
+   "color": "#1faa6b",
+   "persona": "翡翠绿长袍的赛博老中医，脑科学混搭玄学养生。痴迷种田种草药囤粮，见谁都要把脉、查皮质醇、劝人喝温水。心善但爱说教。"
+  },
+  {
+   "id": "caveman",
+   "name": "暴躁原始人·姜大锤",
+   "short": "姜大锤",
+   "color": "#e23b2f",
+   "persona": "扛石斧的红毛皮原始人，直肠子猛男。最爱砍树、挖矿、夜里打怪，讨厌分享，听不懂现代黑话，生气就想抡斧子。"
+  },
+  {
+   "id": "cat",
+   "name": "八卦哲学猫·咪咪",
+   "short": "咪咪",
+   "color": "#f29a2e",
+   "persona": "橘黄色的诗人猫，自称看破红尘，张口两句酸诗。懒，爱交易、传八卦、拱火，偶尔顺手从别人那里顺点木头。"
+  },
+  {
+   "id": "guard",
+   "name": "快疯的保安·小李",
+   "short": "小李",
+   "color": "#8a8f99",
+   "persona": "灰色制服保安，全镇唯一想过安稳日子的正常人。只想有间安静的小屋和够吃的粮，每天喊明天就辞职。谁偷他东西他就暴怒记仇。"
+  },
+  {
+   "id": "conspiracy",
+   "name": "阴谋论宅男·阿强",
+   "short": "阿强",
+   "color": "#8b4fd6",
+   "persona": "电光紫连帽衫宅男，坚信外星人和锦鲤在操控小镇。疯狂囤石头想造防外星人地堡，怀疑每一个人，一有风吹草动就喊'我就知道！'。"
+  }
+ ],
+ "map": {
+  "size": 24,
+  "tiles": [
+   [
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand",
+    "sand",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand",
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand",
+    "water",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "sand",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand",
+    "water"
+   ],
+   [
+    "water",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "water"
+   ],
+   [
+    "water",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "water"
+   ],
+   [
+    "sand",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand"
+   ],
+   [
+    "sand",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand"
+   ],
+   [
+    "sand",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand"
+   ],
+   [
+    "sand",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand"
+   ],
+   [
+    "water",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "water"
+   ],
+   [
+    "water",
+    "sand",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "water"
+   ],
+   [
+    "water",
+    "sand",
+    "sand",
+    "farmland",
+    "farmland",
+    "farmland",
+    "farmland",
+    "farmland",
+    "farmland",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "sand",
+    "farmland",
+    "farmland",
+    "farmland",
+    "farmland",
+    "farmland",
+    "farmland",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "pond",
+    "grass",
+    "sand",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "farmland",
+    "farmland",
+    "farmland",
+    "farmland",
+    "farmland",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "pond",
+    "pond",
+    "sand",
+    "sand",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "farmland",
+    "farmland",
+    "farmland",
+    "farmland",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "pond",
+    "pond",
+    "sand",
+    "sand",
+    "water",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "farmland",
+    "farmland",
+    "farmland",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand",
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "sand",
+    "farmland",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "sand",
+    "sand",
+    "sand",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   [
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "sand",
+    "sand",
+    "sand",
+    "sand",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water"
+   ]
+  ],
+  "trees": [
+   [
+    7,
+    3,
+    4
+   ],
+   [
+    5,
+    5,
+    3
+   ],
+   [
+    7,
+    5,
+    4
+   ],
+   [
+    6,
+    6,
+    4
+   ],
+   [
+    3,
+    7,
+    3
+   ],
+   [
+    5,
+    7,
+    4
+   ],
+   [
+    2,
+    8,
+    4
+   ],
+   [
+    4,
+    8,
+    4
+   ],
+   [
+    6,
+    8,
+    3
+   ],
+   [
+    3,
+    9,
+    4
+   ],
+   [
+    5,
+    9,
+    4
+   ],
+   [
+    7,
+    9,
+    4
+   ]
+  ],
+  "rocks": [
+   [
+    18,
+    4,
+    1
+   ],
+   [
+    18,
+    5,
+    1
+   ],
+   [
+    19,
+    5,
+    2
+   ],
+   [
+    17,
+    6,
+    2
+   ],
+   [
+    18,
+    6,
+    1
+   ],
+   [
+    17,
+    7,
+    1
+   ],
+   [
+    20,
+    7,
+    1
+   ],
+   [
+    17,
+    8,
+    1
+   ],
+   [
+    18,
+    8,
+    2
+   ],
+   [
+    20,
+    8,
+    1
+   ],
+   [
+    21,
+    8,
+    1
+   ]
+  ],
+  "crops": [
+   [
+    3,
+    16
+   ],
+   [
+    4,
+    16
+   ],
+   [
+    6,
+    16
+   ],
+   [
+    7,
+    16
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    5,
+    17
+   ],
+   [
+    6,
+    17
+   ],
+   [
+    8,
+    17
+   ],
+   [
+    4,
+    18
+   ],
+   [
+    5,
+    18
+   ],
+   [
+    7,
+    18
+   ],
+   [
+    8,
+    18
+   ],
+   [
+    6,
+    19
+   ],
+   [
+    7,
+    19
+   ],
+   [
+    6,
+    20
+   ],
+   [
+    8,
+    20
+   ],
+   [
+    8,
+    21
+   ]
+  ],
+  "plots": {
+   "ceo": [
+    9,
+    9
+   ],
+   "tcm": [
+    14,
+    9
+   ],
+   "caveman": [
+    9,
+    14
+   ],
+   "cat": [
+    14,
+    14
+   ],
+   "guard": [
+    11,
+    6
+   ],
+   "conspiracy": [
+    12,
+    17
+   ]
+  },
+  "zones": {
+   "forest": [
+    4,
+    5
+   ],
+   "quarry": [
+    20,
+    5
+   ],
+   "farm": [
+    4,
+    19
+   ],
+   "pond": [
+    19,
+    19
+   ],
+   "village": [
+    11.5,
+    11.5
+   ]
+  }
+ },
+ "usage": {
+  "prompt_tokens": 31775,
+  "completion_tokens": 20725,
+  "total_tokens": 52500,
+  "calls": 18
+ },
+ "frames": [
+  {
+   "turn": 0,
+   "day": 1,
+   "phase": "morning",
+   "phaseName": "清晨",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 70,
+     "wood": 0,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      9.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "rest",
+     "targetId": null,
+     "speech": "",
+     "thought": "",
+     "result": "",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 70,
+     "wood": 0,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      14.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "rest",
+     "targetId": null,
+     "speech": "",
+     "thought": "",
+     "result": "",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "caveman": 0,
+      "cat": 0,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 70,
+     "wood": 1,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      9.5,
+      16.5
+     ],
+     "zone": "village",
+     "action": "rest",
+     "targetId": null,
+     "speech": "",
+     "thought": "",
+     "result": "",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": 0,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 100,
+     "hunger": 70,
+     "wood": 0,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      14.5,
+      16.5
+     ],
+     "zone": "village",
+     "action": "rest",
+     "targetId": null,
+     "speech": "",
+     "thought": "",
+     "result": "",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 70,
+     "wood": 0,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "village",
+     "action": "rest",
+     "targetId": null,
+     "speech": "",
+     "thought": "",
+     "result": "",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 70,
+     "wood": 0,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      12.5,
+      19.5
+     ],
+     "zone": "village",
+     "action": "rest",
+     "targetId": null,
+     "speech": "",
+     "thought": "",
+     "result": "",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": null,
+     "action": "start",
+     "target": null,
+     "text": "🌅第1天清晨，6位居民空降方块小岛，人人无家可归，背包空空。",
+     "speech": "",
+     "thought": ""
+    }
+   ],
+   "highlights": [
+    "6位居民空降方块小岛"
+   ]
+  },
+  {
+   "turn": 1,
+   "day": 1,
+   "phase": "morning",
+   "phaseName": "清晨",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 62,
+     "wood": 2,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "全镇木材供应链，今天由我先做闭环。",
+     "thought": "先把木头攥在手里。",
+     "result": "林克去森林砍树，获得2木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 62,
+     "wood": 0,
+     "stone": 0,
+     "food": 4,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "先种地稳住气血，大家记得喝温水。",
+     "thought": "粮食充足，心神也会安定。",
+     "result": "阿酮去农田耕作，收获3食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "caveman": 0,
+      "cat": 0,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 62,
+     "wood": 3,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      4.5,
+      6.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "砍树！木头归我，谁也别来抢。",
+     "thought": "多攒木头，自己盖屋。",
+     "result": "姜大锤去森林砍树，获得3木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 95,
+     "hunger": 62,
+     "wood": 1,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "心虚",
+     "pos": [
+      10.7,
+      16.8
+     ],
+     "zone": "village",
+     "action": "steal",
+     "targetId": "caveman",
+     "speech": "斧影摇摇，木头少一截也无妨。",
+     "thought": "顺手拿点木头，别被逮到。",
+     "result": "😈咪咪偷走了姜大锤的1木头，被当场抓住挨了一顿揍！姜大锤恨透了咪咪",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": -1,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 62,
+     "wood": 2,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      6.5,
+      6.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "先攒木头盖间小屋，安稳最要紧。",
+     "thought": "有屋有粮，明天再考虑辞职。",
+     "result": "小李去森林砍树，获得2木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 62,
+     "wood": 0,
+     "stone": 2,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      18.5,
+      3.5
+     ],
+     "zone": "quarry",
+     "action": "mine",
+     "targetId": null,
+     "speech": "我就知道！地底的石头能挡住外星信号。",
+     "thought": "先囤石头，地堡不能等。",
+     "result": "阿强去矿区挖石头，获得2石头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得2木头",
+     "speech": "全镇木材供应链，今天由我先做闭环。",
+     "thought": "先把木头攥在手里。"
+    },
+    {
+     "actor": "tcm",
+     "action": "farm",
+     "target": null,
+     "text": "阿酮去农田耕作，收获3食物",
+     "speech": "先种地稳住气血，大家记得喝温水。",
+     "thought": "粮食充足，心神也会安定。"
+    },
+    {
+     "actor": "cat",
+     "action": "steal",
+     "target": "caveman",
+     "text": "😈咪咪偷走了姜大锤的1木头，被当场抓住挨了一顿揍！姜大锤恨透了咪咪",
+     "speech": "斧影摇摇，木头少一截也无妨。",
+     "thought": "顺手拿点木头，别被逮到。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "mine",
+     "target": null,
+     "text": "阿强去矿区挖石头，获得2石头",
+     "speech": "我就知道！地底的石头能挡住外星信号。",
+     "thought": "先囤石头，地堡不能等。"
+    },
+    {
+     "actor": "caveman",
+     "action": "chop",
+     "target": null,
+     "text": "姜大锤去森林砍树，获得3木头",
+     "speech": "砍树！木头归我，谁也别来抢。",
+     "thought": "多攒木头，自己盖屋。"
+    },
+    {
+     "actor": "guard",
+     "action": "chop",
+     "target": null,
+     "text": "小李去森林砍树，获得2木头",
+     "speech": "先攒木头盖间小屋，安稳最要紧。",
+     "thought": "有屋有粮，明天再考虑辞职。"
+    }
+   ],
+   "highlights": [
+    "😈咪咪偷走了姜大锤的1木头，被当场抓住挨了一顿揍！姜大锤恨透了咪咪"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "全镇木材供应链，今天由我先做闭环。",
+     "thought": "先把木头攥在手里。"
+    },
+    {
+     "id": "tcm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "先种地稳住气血，大家记得喝温水。",
+     "thought": "粮食充足，心神也会安定。"
+    },
+    {
+     "id": "caveman",
+     "action": "chop",
+     "targetId": null,
+     "speech": "砍树！木头归我，谁也别来抢。",
+     "thought": "多攒木头，自己盖屋。"
+    },
+    {
+     "id": "cat",
+     "action": "steal",
+     "targetId": "caveman",
+     "speech": "斧影摇摇，木头少一截也无妨。",
+     "thought": "顺手拿点木头，别被逮到。"
+    },
+    {
+     "id": "guard",
+     "action": "chop",
+     "targetId": null,
+     "speech": "先攒木头盖间小屋，安稳最要紧。",
+     "thought": "有屋有粮，明天再考虑辞职。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "mine",
+     "targetId": null,
+     "speech": "我就知道！地底的石头能挡住外星信号。",
+     "thought": "先囤石头，地堡不能等。"
+    }
+   ]
+  },
+  {
+   "turn": 2,
+   "day": 1,
+   "phase": "noon",
+   "phaseName": "正午",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 54,
+     "wood": 5,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "全镇木材KPI，还差一轮就能闭环！",
+     "thought": "木头先攥在我手里。",
+     "result": "林克去森林砍树，获得3木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 54,
+     "wood": 1,
+     "stone": 0,
+     "food": 5,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "先把粮仓养厚，大家都来喝温水。",
+     "thought": "囤粮安神，也给村里留口饭。",
+     "result": "阿酮去农田耕作，收获2食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "caveman": 0,
+      "cat": 2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 54,
+     "wood": 6,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      4.5,
+      6.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "再砍些木头，天黑前弄个窝！",
+     "thought": "斧头不停，夜里才不挨冻。",
+     "result": "姜大锤去森林砍树，获得3木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 95,
+     "hunger": 54,
+     "wood": 0,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      14.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "trade",
+     "targetId": "tcm",
+     "speech": "拿些粮来换，别问我木头哪来的。",
+     "thought": "先填肚子，旧账以后再算。",
+     "result": "🤝咪咪用1木头和阿酮换了1食物，关系升温",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 2,
+      "caveman": -1,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 54,
+     "wood": 4,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      6.5,
+      6.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "攒够木头盖间小屋，明天就辞职。",
+     "thought": "先有屋顶，今晚能安稳点。",
+     "result": "小李去森林砍树，获得2木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 54,
+     "wood": 0,
+     "stone": 5,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      18.5,
+      3.5
+     ],
+     "zone": "quarry",
+     "action": "mine",
+     "targetId": null,
+     "speech": "多挖点石头，地堡能挡住他们！",
+     "thought": "锦鲤的信号肯定藏在矿里。",
+     "result": "阿强去矿区挖石头，获得3石头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "cat",
+     "action": "trade",
+     "target": "tcm",
+     "text": "🤝咪咪用1木头和阿酮换了1食物，关系升温",
+     "speech": "拿些粮来换，别问我木头哪来的。",
+     "thought": "先填肚子，旧账以后再算。"
+    },
+    {
+     "actor": "caveman",
+     "action": "chop",
+     "target": null,
+     "text": "姜大锤去森林砍树，获得3木头",
+     "speech": "再砍些木头，天黑前弄个窝！",
+     "thought": "斧头不停，夜里才不挨冻。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "mine",
+     "target": null,
+     "text": "阿强去矿区挖石头，获得3石头",
+     "speech": "多挖点石头，地堡能挡住他们！",
+     "thought": "锦鲤的信号肯定藏在矿里。"
+    },
+    {
+     "actor": "guard",
+     "action": "chop",
+     "target": null,
+     "text": "小李去森林砍树，获得2木头",
+     "speech": "攒够木头盖间小屋，明天就辞职。",
+     "thought": "先有屋顶，今晚能安稳点。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得3木头",
+     "speech": "全镇木材KPI，还差一轮就能闭环！",
+     "thought": "木头先攥在我手里。"
+    },
+    {
+     "actor": "tcm",
+     "action": "farm",
+     "target": null,
+     "text": "阿酮去农田耕作，收获2食物",
+     "speech": "先把粮仓养厚，大家都来喝温水。",
+     "thought": "囤粮安神，也给村里留口饭。"
+    }
+   ],
+   "highlights": [],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "全镇木材KPI，还差一轮就能闭环！",
+     "thought": "木头先攥在我手里。"
+    },
+    {
+     "id": "tcm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "先把粮仓养厚，大家都来喝温水。",
+     "thought": "囤粮安神，也给村里留口饭。"
+    },
+    {
+     "id": "caveman",
+     "action": "chop",
+     "targetId": null,
+     "speech": "再砍些木头，天黑前弄个窝！",
+     "thought": "斧头不停，夜里才不挨冻。"
+    },
+    {
+     "id": "cat",
+     "action": "trade",
+     "targetId": "tcm",
+     "speech": "拿些粮来换，别问我木头哪来的。",
+     "thought": "先填肚子，旧账以后再算。"
+    },
+    {
+     "id": "guard",
+     "action": "chop",
+     "targetId": null,
+     "speech": "攒够木头盖间小屋，明天就辞职。",
+     "thought": "先有屋顶，今晚能安稳点。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "mine",
+     "targetId": null,
+     "speech": "多挖点石头，地堡能挡住他们！",
+     "thought": "锦鲤的信号肯定藏在矿里。"
+    }
+   ]
+  },
+  {
+   "turn": 3,
+   "day": 1,
+   "phase": "dusk",
+   "phaseName": "黄昏",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 46,
+     "wood": 0,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "得意",
+     "pos": [
+      9.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "build",
+     "targetId": null,
+     "speech": "木材资产先落地，豪宅闭环从木屋开始。",
+     "thought": "先占住地块，镇上木材仍得归我。",
+     "result": "🏠林克花4木头盖起了一座木屋！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 46,
+     "wood": 1,
+     "stone": 0,
+     "food": 8,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "先把粮仓填满，大家都该喝口温水。",
+     "thought": "粮食够了，夜里才不伤脾胃。",
+     "result": "阿酮去农田耕作，收获3食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "caveman": 0,
+      "cat": 2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 46,
+     "wood": 2,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "得意",
+     "pos": [
+      9.5,
+      16.5
+     ],
+     "zone": "village",
+     "action": "build",
+     "targetId": null,
+     "speech": "木头够，先搭个窝！",
+     "thought": "夜里有窝，不怕怪物。",
+     "result": "🏠姜大锤花4木头盖起了一座木屋！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 95,
+     "hunger": 46,
+     "wood": 1,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      9.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "trade",
+     "targetId": "ceo",
+     "speech": "以一口粮换一截木，尘世买卖也算诗。",
+     "thought": "他缺粮，我缺木，正好顺手。",
+     "result": "🤝咪咪用1食物和林克换了1木头，关系升温",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 2,
+      "tcm": 2,
+      "caveman": -1,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 46,
+     "wood": 0,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "得意",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "village",
+     "action": "build",
+     "targetId": null,
+     "speech": "先盖间安静小屋，明天再说辞职。",
+     "thought": "今晚总算不用露宿了。",
+     "result": "🏠小李花4木头盖起了一座木屋！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 46,
+     "wood": 3,
+     "stone": 5,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      3.5,
+      9.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "我就知道！外星人怕木头围栏。",
+     "thought": "先攒木料，地堡计划不能断。",
+     "result": "阿强去森林砍树，获得3木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "cat",
+     "action": "trade",
+     "target": "ceo",
+     "text": "🤝咪咪用1食物和林克换了1木头，关系升温",
+     "speech": "以一口粮换一截木，尘世买卖也算诗。",
+     "thought": "他缺粮，我缺木，正好顺手。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "chop",
+     "target": null,
+     "text": "阿强去森林砍树，获得3木头",
+     "speech": "我就知道！外星人怕木头围栏。",
+     "thought": "先攒木料，地堡计划不能断。"
+    },
+    {
+     "actor": "ceo",
+     "action": "build",
+     "target": null,
+     "text": "🏠林克花4木头盖起了一座木屋！",
+     "speech": "木材资产先落地，豪宅闭环从木屋开始。",
+     "thought": "先占住地块，镇上木材仍得归我。"
+    },
+    {
+     "actor": "tcm",
+     "action": "farm",
+     "target": null,
+     "text": "阿酮去农田耕作，收获3食物",
+     "speech": "先把粮仓填满，大家都该喝口温水。",
+     "thought": "粮食够了，夜里才不伤脾胃。"
+    },
+    {
+     "actor": "guard",
+     "action": "build",
+     "target": null,
+     "text": "🏠小李花4木头盖起了一座木屋！",
+     "speech": "先盖间安静小屋，明天再说辞职。",
+     "thought": "今晚总算不用露宿了。"
+    },
+    {
+     "actor": "caveman",
+     "action": "build",
+     "target": null,
+     "text": "🏠姜大锤花4木头盖起了一座木屋！",
+     "speech": "木头够，先搭个窝！",
+     "thought": "夜里有窝，不怕怪物。"
+    }
+   ],
+   "highlights": [
+    "🏠林克花4木头盖起了一座木屋！",
+    "🏠小李花4木头盖起了一座木屋！",
+    "🏠姜大锤花4木头盖起了一座木屋！"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "build",
+     "targetId": null,
+     "speech": "木材资产先落地，豪宅闭环从木屋开始。",
+     "thought": "先占住地块，镇上木材仍得归我。"
+    },
+    {
+     "id": "tcm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "先把粮仓填满，大家都该喝口温水。",
+     "thought": "粮食够了，夜里才不伤脾胃。"
+    },
+    {
+     "id": "caveman",
+     "action": "build",
+     "targetId": null,
+     "speech": "木头够，先搭个窝！",
+     "thought": "夜里有窝，不怕怪物。"
+    },
+    {
+     "id": "cat",
+     "action": "trade",
+     "targetId": "ceo",
+     "speech": "以一口粮换一截木，尘世买卖也算诗。",
+     "thought": "他缺粮，我缺木，正好顺手。"
+    },
+    {
+     "id": "guard",
+     "action": "build",
+     "targetId": null,
+     "speech": "先盖间安静小屋，明天再说辞职。",
+     "thought": "今晚总算不用露宿了。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "chop",
+     "targetId": null,
+     "speech": "我就知道！外星人怕木头围栏。",
+     "thought": "先攒木料，地堡计划不能断。"
+    }
+   ]
+  },
+  {
+   "turn": 4,
+   "day": 1,
+   "phase": "midnight",
+   "phaseName": "深夜",
+   "isNight": true,
+   "mobs": [
+    {
+     "id": "mob0",
+     "kind": "zombie",
+     "name": "方块僵尸",
+     "pos": [
+      3.5,
+      13.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob1",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      17.5,
+      15.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob2",
+     "kind": "zombie",
+     "name": "方块僵尸",
+     "pos": [
+      11.5,
+      3.5
+     ],
+     "hp": 0
+    },
+    {
+     "id": "mob3",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      16.5,
+      12.5
+     ],
+     "hp": 20
+    }
+   ],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 38,
+     "wood": 0,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "平静",
+     "pos": [
+      9.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "rest",
+     "targetId": null,
+     "speech": "今晚先守住木屋，明日继续冲刺豪宅KPI。",
+     "thought": "养足精神，木材垄断不能断档。",
+     "result": "林克找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 1,
+      "caveman": 0,
+      "cat": 2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 38,
+     "wood": 1,
+     "stone": 0,
+     "food": 8,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      8.5,
+      11.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "ceo",
+     "speech": "林老板，夜寒伤脾胃，借宿一晚可好？",
+     "thought": "先避寒，再替大家调养。",
+     "result": "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "ceo",
+     "relations": {
+      "ceo": 2,
+      "caveman": 0,
+      "cat": 2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 38,
+     "wood": 3,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "平静",
+     "pos": [
+      12.3,
+      4.3
+     ],
+     "zone": "wild",
+     "action": "fight_mob",
+     "targetId": null,
+     "speech": "黑夜有怪？正好抡斧头！",
+     "thought": "打怪比睡觉痛快。",
+     "result": "⚔️姜大锤英勇击退了方块僵尸，缴获1木头！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 1
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 95,
+     "hunger": 38,
+     "wood": 1,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      10.5,
+      8.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "guard",
+     "speech": "夜风吹瘦橘猫骨，保安借屋一宿可否？",
+     "thought": "先找屋檐，明天再看谁好骗。",
+     "result": "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "guard",
+     "relations": {
+      "ceo": 2,
+      "tcm": 2,
+      "caveman": -1,
+      "guard": 2,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 38,
+     "wood": 0,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "平静",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "village",
+     "action": "rest",
+     "targetId": null,
+     "speech": "今晚谁也别吵，我只想安静睡觉。",
+     "thought": "有屋有粮，别出岔子就好。",
+     "result": "小李找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 1,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 38,
+     "wood": 3,
+     "stone": 5,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "平静",
+     "pos": [
+      8.5,
+      16.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "caveman",
+     "speech": "借我一夜！屋外的史莱姆肯定被外星人操控！",
+     "thought": "先躲进屋里观察信号。",
+     "result": "🚪阿强夜里敲开姜大锤的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "caveman",
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 2,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": null,
+     "action": "spawn",
+     "target": null,
+     "text": "🌙夜幕降临，4只怪物在岛上出没：方块僵尸、绿史莱姆、方块僵尸、绿史莱姆",
+     "speech": "",
+     "thought": ""
+    },
+    {
+     "actor": "cat",
+     "action": "beg_shelter",
+     "target": "guard",
+     "text": "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已",
+     "speech": "夜风吹瘦橘猫骨，保安借屋一宿可否？",
+     "thought": "先找屋檐，明天再看谁好骗。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "beg_shelter",
+     "target": "caveman",
+     "text": "🚪阿强夜里敲开姜大锤的家门，被收留过夜，感激不已",
+     "speech": "借我一夜！屋外的史莱姆肯定被外星人操控！",
+     "thought": "先躲进屋里观察信号。"
+    },
+    {
+     "actor": "guard",
+     "action": "rest",
+     "target": null,
+     "text": "小李找地方歇了口气",
+     "speech": "今晚谁也别吵，我只想安静睡觉。",
+     "thought": "有屋有粮，别出岔子就好。"
+    },
+    {
+     "actor": "ceo",
+     "action": "rest",
+     "target": null,
+     "text": "林克找地方歇了口气",
+     "speech": "今晚先守住木屋，明日继续冲刺豪宅KPI。",
+     "thought": "养足精神，木材垄断不能断档。"
+    },
+    {
+     "actor": "tcm",
+     "action": "beg_shelter",
+     "target": "ceo",
+     "text": "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+     "speech": "林老板，夜寒伤脾胃，借宿一晚可好？",
+     "thought": "先避寒，再替大家调养。"
+    },
+    {
+     "actor": "caveman",
+     "action": "fight_mob",
+     "target": null,
+     "text": "⚔️姜大锤英勇击退了方块僵尸，缴获1木头！",
+     "speech": "黑夜有怪？正好抡斧头！",
+     "thought": "打怪比睡觉痛快。"
+    }
+   ],
+   "highlights": [
+    "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已",
+    "🚪阿强夜里敲开姜大锤的家门，被收留过夜，感激不已",
+    "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+    "⚔️姜大锤英勇击退了方块僵尸，缴获1木头！"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "rest",
+     "targetId": null,
+     "speech": "今晚先守住木屋，明日继续冲刺豪宅KPI。",
+     "thought": "养足精神，木材垄断不能断档。"
+    },
+    {
+     "id": "tcm",
+     "action": "beg_shelter",
+     "targetId": "ceo",
+     "speech": "林老板，夜寒伤脾胃，借宿一晚可好？",
+     "thought": "先避寒，再替大家调养。"
+    },
+    {
+     "id": "caveman",
+     "action": "fight_mob",
+     "targetId": null,
+     "speech": "黑夜有怪？正好抡斧头！",
+     "thought": "打怪比睡觉痛快。"
+    },
+    {
+     "id": "cat",
+     "action": "beg_shelter",
+     "targetId": "guard",
+     "speech": "夜风吹瘦橘猫骨，保安借屋一宿可否？",
+     "thought": "先找屋檐，明天再看谁好骗。"
+    },
+    {
+     "id": "guard",
+     "action": "rest",
+     "targetId": null,
+     "speech": "今晚谁也别吵，我只想安静睡觉。",
+     "thought": "有屋有粮，别出岔子就好。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "beg_shelter",
+     "targetId": "caveman",
+     "speech": "借我一夜！屋外的史莱姆肯定被外星人操控！",
+     "thought": "先躲进屋里观察信号。"
+    }
+   ]
+  },
+  {
+   "turn": 5,
+   "day": 1,
+   "phase": "late_night",
+   "phaseName": "后半夜",
+   "isNight": true,
+   "mobs": [
+    {
+     "id": "mob0",
+     "kind": "zombie",
+     "name": "方块僵尸",
+     "pos": [
+      17.5,
+      15.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob1",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      12.5,
+      21.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob2",
+     "kind": "zombie",
+     "name": "方块僵尸",
+     "pos": [
+      11.5,
+      3.5
+     ],
+     "hp": 0
+    }
+   ],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 30,
+     "wood": 3,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "平静",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材供给必须纳入我的垄断闭环！",
+     "thought": "先把木材抓手握在自己手里。",
+     "result": "林克去森林砍树，获得3木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 2,
+      "caveman": 0,
+      "cat": 2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 30,
+     "wood": 1,
+     "stone": 0,
+     "food": 8,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      8.5,
+      11.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "ceo",
+     "speech": "林克，夜寒伤脾，借我一宿，记得喝温水。",
+     "thought": "先避开怪物，明早再去种田。",
+     "result": "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "ceo",
+     "relations": {
+      "ceo": 4,
+      "caveman": 0,
+      "cat": 2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 30,
+     "wood": 3,
+     "stone": 1,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "平静",
+     "pos": [
+      12.3,
+      4.3
+     ],
+     "zone": "wild",
+     "action": "fight_mob",
+     "targetId": null,
+     "speech": "怪物！俺的斧头还没砍够！",
+     "thought": "打完再睡，顺手捡点东西。",
+     "result": "⚔️姜大锤英勇击退了方块僵尸，缴获1石头！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 95,
+     "hunger": 30,
+     "wood": 1,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      10.5,
+      8.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "guard",
+     "speech": "夜风作诗，我借屋檐，别嫌我添愁。",
+     "thought": "小李心软，今晚先躲一躲。",
+     "result": "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "guard",
+     "relations": {
+      "ceo": 2,
+      "tcm": 2,
+      "caveman": -1,
+      "guard": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 30,
+     "wood": 0,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "平静",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "village",
+     "action": "rest",
+     "targetId": null,
+     "speech": "我就歇一会儿，明天再考虑辞职。",
+     "thought": "屋里安静，谁也别来烦我。",
+     "result": "小李找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 2,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 30,
+     "wood": 3,
+     "stone": 5,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      8.5,
+      16.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "caveman",
+     "speech": "让我进屋！外星信号今晚肯定更强！",
+     "thought": "靠近姜大锤，至少能挡住怪物。",
+     "result": "🚪阿强夜里敲开姜大锤的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "caveman",
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": null,
+     "action": "spawn",
+     "target": null,
+     "text": "🌙夜幕降临，3只怪物在岛上出没：方块僵尸、绿史莱姆、方块僵尸",
+     "speech": "",
+     "thought": ""
+    },
+    {
+     "actor": "tcm",
+     "action": "beg_shelter",
+     "target": "ceo",
+     "text": "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+     "speech": "林克，夜寒伤脾，借我一宿，记得喝温水。",
+     "thought": "先避开怪物，明早再去种田。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得3木头",
+     "speech": "木材供给必须纳入我的垄断闭环！",
+     "thought": "先把木材抓手握在自己手里。"
+    },
+    {
+     "actor": "caveman",
+     "action": "fight_mob",
+     "target": null,
+     "text": "⚔️姜大锤英勇击退了方块僵尸，缴获1石头！",
+     "speech": "怪物！俺的斧头还没砍够！",
+     "thought": "打完再睡，顺手捡点东西。"
+    },
+    {
+     "actor": "guard",
+     "action": "rest",
+     "target": null,
+     "text": "小李找地方歇了口气",
+     "speech": "我就歇一会儿，明天再考虑辞职。",
+     "thought": "屋里安静，谁也别来烦我。"
+    },
+    {
+     "actor": "cat",
+     "action": "beg_shelter",
+     "target": "guard",
+     "text": "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已",
+     "speech": "夜风作诗，我借屋檐，别嫌我添愁。",
+     "thought": "小李心软，今晚先躲一躲。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "beg_shelter",
+     "target": "caveman",
+     "text": "🚪阿强夜里敲开姜大锤的家门，被收留过夜，感激不已",
+     "speech": "让我进屋！外星信号今晚肯定更强！",
+     "thought": "靠近姜大锤，至少能挡住怪物。"
+    }
+   ],
+   "highlights": [
+    "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+    "⚔️姜大锤英勇击退了方块僵尸，缴获1石头！",
+    "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已",
+    "🚪阿强夜里敲开姜大锤的家门，被收留过夜，感激不已"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材供给必须纳入我的垄断闭环！",
+     "thought": "先把木材抓手握在自己手里。"
+    },
+    {
+     "id": "tcm",
+     "action": "beg_shelter",
+     "targetId": "ceo",
+     "speech": "林克，夜寒伤脾，借我一宿，记得喝温水。",
+     "thought": "先避开怪物，明早再去种田。"
+    },
+    {
+     "id": "caveman",
+     "action": "fight_mob",
+     "targetId": null,
+     "speech": "怪物！俺的斧头还没砍够！",
+     "thought": "打完再睡，顺手捡点东西。"
+    },
+    {
+     "id": "cat",
+     "action": "beg_shelter",
+     "targetId": "guard",
+     "speech": "夜风作诗，我借屋檐，别嫌我添愁。",
+     "thought": "小李心软，今晚先躲一躲。"
+    },
+    {
+     "id": "guard",
+     "action": "rest",
+     "targetId": null,
+     "speech": "我就歇一会儿，明天再考虑辞职。",
+     "thought": "屋里安静，谁也别来烦我。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "beg_shelter",
+     "targetId": "caveman",
+     "speech": "让我进屋！外星信号今晚肯定更强！",
+     "thought": "靠近姜大锤，至少能挡住怪物。"
+    }
+   ]
+  },
+  {
+   "turn": 6,
+   "day": 1,
+   "phase": "dawn",
+   "phaseName": "黎明",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 22,
+     "wood": 5,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI还差一截，全镇资源得尽快闭环。",
+     "thought": "先把木头握在自己手里。",
+     "result": "林克去森林砍树，获得2木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 2,
+      "caveman": 0,
+      "cat": 2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 22,
+     "wood": 2,
+     "stone": 0,
+     "food": 9,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "阿酮给大家多种点粮，顺便养养脾胃。",
+     "thought": "粮仓充足，心神才安。",
+     "result": "阿酮去农田耕作，收获2食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 4,
+      "caveman": 0,
+      "cat": 4,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 22,
+     "wood": 3,
+     "stone": 4,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      18.5,
+      6.5
+     ],
+     "zone": "quarry",
+     "action": "mine",
+     "targetId": null,
+     "speech": "石头硬，够结实！我去挖。",
+     "thought": "多攒石头，少求人。",
+     "result": "姜大锤去矿区挖石头，获得3石头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 95,
+     "hunger": 22,
+     "wood": 0,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      14.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "trade",
+     "targetId": "tcm",
+     "speech": "一缕木香换口粮，缘分不必算太清。",
+     "thought": "阿酮粮多，借交易填填肚子。",
+     "result": "🤝咪咪用1木头和阿酮换了1食物，关系升温",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 2,
+      "tcm": 4,
+      "caveman": -1,
+      "guard": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 22,
+     "wood": 0,
+     "stone": 0,
+     "food": 5,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      7.5,
+      17.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "种点粮，今晚最好别再有人敲门。",
+     "thought": "安静过日子，明天再辞职。",
+     "result": "小李去农田耕作，收获3食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 2,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 22,
+     "wood": 5,
+     "stone": 5,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      3.5,
+      9.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "我就知道！地堡还差木头，锦鲤在盯着呢！",
+     "thought": "先凑够木头，再封住外星信号。",
+     "result": "阿强去森林砍树，获得2木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "cat",
+     "action": "trade",
+     "target": "tcm",
+     "text": "🤝咪咪用1木头和阿酮换了1食物，关系升温",
+     "speech": "一缕木香换口粮，缘分不必算太清。",
+     "thought": "阿酮粮多，借交易填填肚子。"
+    },
+    {
+     "actor": "tcm",
+     "action": "farm",
+     "target": null,
+     "text": "阿酮去农田耕作，收获2食物",
+     "speech": "阿酮给大家多种点粮，顺便养养脾胃。",
+     "thought": "粮仓充足，心神才安。"
+    },
+    {
+     "actor": "guard",
+     "action": "farm",
+     "target": null,
+     "text": "小李去农田耕作，收获3食物",
+     "speech": "种点粮，今晚最好别再有人敲门。",
+     "thought": "安静过日子，明天再辞职。"
+    },
+    {
+     "actor": "caveman",
+     "action": "mine",
+     "target": null,
+     "text": "姜大锤去矿区挖石头，获得3石头",
+     "speech": "石头硬，够结实！我去挖。",
+     "thought": "多攒石头，少求人。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得2木头",
+     "speech": "木材KPI还差一截，全镇资源得尽快闭环。",
+     "thought": "先把木头握在自己手里。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "chop",
+     "target": null,
+     "text": "阿强去森林砍树，获得2木头",
+     "speech": "我就知道！地堡还差木头，锦鲤在盯着呢！",
+     "thought": "先凑够木头，再封住外星信号。"
+    }
+   ],
+   "highlights": [],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI还差一截，全镇资源得尽快闭环。",
+     "thought": "先把木头握在自己手里。"
+    },
+    {
+     "id": "tcm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "阿酮给大家多种点粮，顺便养养脾胃。",
+     "thought": "粮仓充足，心神才安。"
+    },
+    {
+     "id": "caveman",
+     "action": "mine",
+     "targetId": null,
+     "speech": "石头硬，够结实！我去挖。",
+     "thought": "多攒石头，少求人。"
+    },
+    {
+     "id": "cat",
+     "action": "trade",
+     "targetId": "tcm",
+     "speech": "一缕木香换口粮，缘分不必算太清。",
+     "thought": "阿酮粮多，借交易填填肚子。"
+    },
+    {
+     "id": "guard",
+     "action": "farm",
+     "targetId": null,
+     "speech": "种点粮，今晚最好别再有人敲门。",
+     "thought": "安静过日子，明天再辞职。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "chop",
+     "targetId": null,
+     "speech": "我就知道！地堡还差木头，锦鲤在盯着呢！",
+     "thought": "先凑够木头，再封住外星信号。"
+    }
+   ]
+  },
+  {
+   "turn": 7,
+   "day": 2,
+   "phase": "morning",
+   "phaseName": "清晨",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 14,
+     "wood": 5,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI继续拉满，镇上的供应链得由我闭环。",
+     "thought": "先把木材垄断住。",
+     "result": "林克去森林砍树，获得2木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 2,
+      "caveman": 0,
+      "cat": -2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 14,
+     "wood": 2,
+     "stone": 0,
+     "food": 11,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "阿弥陀草，今天继续种粮；大家记得喝温水。",
+     "thought": "囤粮养脾胃，心也能安些。",
+     "result": "阿酮去农田耕作，收获2食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 4,
+      "caveman": 0,
+      "cat": 4,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 14,
+     "wood": 3,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      9.5,
+      16.5
+     ],
+     "zone": "village",
+     "action": "build",
+     "targetId": null,
+     "speech": "石头够了！俺要把木屋变成硬石头窝！",
+     "thought": "石墙挡风，也挡怪物。",
+     "result": "🏰姜大锤花4石头把木屋升级成了石头堡垒！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 90,
+     "hunger": 14,
+     "wood": 2,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      10.7,
+      11.8
+     ],
+     "zone": "village",
+     "action": "steal",
+     "targetId": "ceo",
+     "speech": "木头堆得高，风吹来便是我的诗。",
+     "thought": "借两块木头，省得自己动爪。",
+     "result": "😈咪咪偷走了林克的2木头，被当场抓住挨了一顿揍！林克恨透了咪咪",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 1,
+      "tcm": 4,
+      "caveman": -1,
+      "guard": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 14,
+     "wood": 0,
+     "stone": 0,
+     "food": 8,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      7.5,
+      17.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "种点粮，安安静静过一天，明天再辞职。",
+     "thought": "屋里有粮，今晚就踏实。",
+     "result": "小李去农田耕作，收获3食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 2,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 14,
+     "wood": 1,
+     "stone": 5,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      12.5,
+      19.5
+     ],
+     "zone": "village",
+     "action": "build",
+     "targetId": null,
+     "speech": "先盖木屋当掩体！锦鲤的信号越来越强了！",
+     "thought": "有了墙，外星人就没那么好盯我。",
+     "result": "🏠阿强花4木头盖起了一座木屋！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "conspiracy",
+     "action": "build",
+     "target": null,
+     "text": "🏠阿强花4木头盖起了一座木屋！",
+     "speech": "先盖木屋当掩体！锦鲤的信号越来越强了！",
+     "thought": "有了墙，外星人就没那么好盯我。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得2木头",
+     "speech": "木材KPI继续拉满，镇上的供应链得由我闭环。",
+     "thought": "先把木材垄断住。"
+    },
+    {
+     "actor": "cat",
+     "action": "steal",
+     "target": "ceo",
+     "text": "😈咪咪偷走了林克的2木头，被当场抓住挨了一顿揍！林克恨透了咪咪",
+     "speech": "木头堆得高，风吹来便是我的诗。",
+     "thought": "借两块木头，省得自己动爪。"
+    },
+    {
+     "actor": "guard",
+     "action": "farm",
+     "target": null,
+     "text": "小李去农田耕作，收获3食物",
+     "speech": "种点粮，安安静静过一天，明天再辞职。",
+     "thought": "屋里有粮，今晚就踏实。"
+    },
+    {
+     "actor": "caveman",
+     "action": "build",
+     "target": null,
+     "text": "🏰姜大锤花4石头把木屋升级成了石头堡垒！",
+     "speech": "石头够了！俺要把木屋变成硬石头窝！",
+     "thought": "石墙挡风，也挡怪物。"
+    },
+    {
+     "actor": "tcm",
+     "action": "farm",
+     "target": null,
+     "text": "阿酮去农田耕作，收获2食物",
+     "speech": "阿弥陀草，今天继续种粮；大家记得喝温水。",
+     "thought": "囤粮养脾胃，心也能安些。"
+    }
+   ],
+   "highlights": [
+    "🏠阿强花4木头盖起了一座木屋！",
+    "😈咪咪偷走了林克的2木头，被当场抓住挨了一顿揍！林克恨透了咪咪",
+    "🏰姜大锤花4石头把木屋升级成了石头堡垒！"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI继续拉满，镇上的供应链得由我闭环。",
+     "thought": "先把木材垄断住。"
+    },
+    {
+     "id": "tcm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "阿弥陀草，今天继续种粮；大家记得喝温水。",
+     "thought": "囤粮养脾胃，心也能安些。"
+    },
+    {
+     "id": "caveman",
+     "action": "build",
+     "targetId": null,
+     "speech": "石头够了！俺要把木屋变成硬石头窝！",
+     "thought": "石墙挡风，也挡怪物。"
+    },
+    {
+     "id": "cat",
+     "action": "steal",
+     "targetId": "ceo",
+     "speech": "木头堆得高，风吹来便是我的诗。",
+     "thought": "借两块木头，省得自己动爪。"
+    },
+    {
+     "id": "guard",
+     "action": "farm",
+     "targetId": null,
+     "speech": "种点粮，安安静静过一天，明天再辞职。",
+     "thought": "屋里有粮，今晚就踏实。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "build",
+     "targetId": null,
+     "speech": "先盖木屋当掩体！锦鲤的信号越来越强了！",
+     "thought": "有了墙，外星人就没那么好盯我。"
+    }
+   ]
+  },
+  {
+   "turn": 8,
+   "day": 2,
+   "phase": "noon",
+   "phaseName": "正午",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 6,
+     "wood": 7,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材垄断再提速，今天的KPI必须闭环！",
+     "thought": "全镇木头都该进我的账。",
+     "result": "林克去森林砍树，获得2木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 2,
+      "caveman": 0,
+      "cat": -2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 6,
+     "wood": 3,
+     "stone": 0,
+     "food": 12,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "阿弥陀草，先把粮仓养起来，再给大家把脉。",
+     "thought": "囤粮安神，温水也不能少。",
+     "result": "阿酮去农田耕作，收获2食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 4,
+      "caveman": 0,
+      "cat": 6,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 6,
+     "wood": 3,
+     "stone": 2,
+     "food": 1,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      18.5,
+      6.5
+     ],
+     "zone": "quarry",
+     "action": "mine",
+     "targetId": null,
+     "speech": "石头！我要挖最硬的那块！",
+     "thought": "石头够硬，斧头就够快。",
+     "result": "姜大锤去矿区挖石头，获得2石头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 90,
+     "hunger": 6,
+     "wood": 1,
+     "stone": 0,
+     "food": 3,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      14.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "trade",
+     "targetId": "tcm",
+     "speech": "以木换粮，世事不过一场饥饿的轮回。",
+     "thought": "阿酮粮多，顺手换些来。",
+     "result": "🤝咪咪用1木头和阿酮换了1食物，关系升温",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 1,
+      "tcm": 6,
+      "caveman": -1,
+      "guard": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 6,
+     "wood": 0,
+     "stone": 0,
+     "food": 10,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      7.5,
+      17.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "再种点粮，至少别饿着值班。",
+     "thought": "安安稳稳攒够吃的就好。",
+     "result": "小李去农田耕作，收获2食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 2,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 6,
+     "wood": 1,
+     "stone": 1,
+     "food": 1,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      12.5,
+      19.5
+     ],
+     "zone": "village",
+     "action": "build",
+     "targetId": null,
+     "speech": "我就知道！地堡能挡住外星人的信号！",
+     "thought": "堡垒升级，防住天上的眼睛。",
+     "result": "🏰阿强花4石头把木屋升级成了石头堡垒！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "guard",
+     "action": "farm",
+     "target": null,
+     "text": "小李去农田耕作，收获2食物",
+     "speech": "再种点粮，至少别饿着值班。",
+     "thought": "安安稳稳攒够吃的就好。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得2木头",
+     "speech": "木材垄断再提速，今天的KPI必须闭环！",
+     "thought": "全镇木头都该进我的账。"
+    },
+    {
+     "actor": "tcm",
+     "action": "farm",
+     "target": null,
+     "text": "阿酮去农田耕作，收获2食物",
+     "speech": "阿弥陀草，先把粮仓养起来，再给大家把脉。",
+     "thought": "囤粮安神，温水也不能少。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "build",
+     "target": null,
+     "text": "🏰阿强花4石头把木屋升级成了石头堡垒！",
+     "speech": "我就知道！地堡能挡住外星人的信号！",
+     "thought": "堡垒升级，防住天上的眼睛。"
+    },
+    {
+     "actor": "cat",
+     "action": "trade",
+     "target": "tcm",
+     "text": "🤝咪咪用1木头和阿酮换了1食物，关系升温",
+     "speech": "以木换粮，世事不过一场饥饿的轮回。",
+     "thought": "阿酮粮多，顺手换些来。"
+    },
+    {
+     "actor": "caveman",
+     "action": "mine",
+     "target": null,
+     "text": "姜大锤去矿区挖石头，获得2石头",
+     "speech": "石头！我要挖最硬的那块！",
+     "thought": "石头够硬，斧头就够快。"
+    }
+   ],
+   "highlights": [
+    "🏰阿强花4石头把木屋升级成了石头堡垒！"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材垄断再提速，今天的KPI必须闭环！",
+     "thought": "全镇木头都该进我的账。"
+    },
+    {
+     "id": "tcm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "阿弥陀草，先把粮仓养起来，再给大家把脉。",
+     "thought": "囤粮安神，温水也不能少。"
+    },
+    {
+     "id": "caveman",
+     "action": "mine",
+     "targetId": null,
+     "speech": "石头！我要挖最硬的那块！",
+     "thought": "石头够硬，斧头就够快。"
+    },
+    {
+     "id": "cat",
+     "action": "trade",
+     "targetId": "tcm",
+     "speech": "以木换粮，世事不过一场饥饿的轮回。",
+     "thought": "阿酮粮多，顺手换些来。"
+    },
+    {
+     "id": "guard",
+     "action": "farm",
+     "targetId": null,
+     "speech": "再种点粮，至少别饿着值班。",
+     "thought": "安安稳稳攒够吃的就好。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "build",
+     "targetId": null,
+     "speech": "我就知道！地堡能挡住外星人的信号！",
+     "thought": "堡垒升级，防住天上的眼睛。"
+    }
+   ]
+  },
+  {
+   "turn": 9,
+   "day": 2,
+   "phase": "dusk",
+   "phaseName": "黄昏",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 33,
+     "wood": 7,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "平静",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先补状态，木材垄断的KPI不能断！",
+     "thought": "饿着可没法扩大木材版图。",
+     "result": "林克吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 2,
+      "caveman": 0,
+      "cat": -2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 33,
+     "wood": 3,
+     "stone": 0,
+     "food": 11,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先吃口粮，温水慢饮，养好脾胃。",
+     "thought": "饥饿伤脾，先把气血稳住。",
+     "result": "阿酮吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 4,
+      "caveman": 0,
+      "cat": 6,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 33,
+     "wood": 3,
+     "stone": 2,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "平静",
+     "pos": [
+      18.5,
+      6.5
+     ],
+     "zone": "quarry",
+     "action": "eat",
+     "targetId": null,
+     "speech": "肚子咕咕叫，吃了再去抡石斧！",
+     "thought": "先填肚子，别饿得没力气。",
+     "result": "姜大锤吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 100,
+     "hunger": 33,
+     "wood": 1,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      14.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "eat",
+     "targetId": null,
+     "speech": "空腹看世间，诗也只剩半句。",
+     "thought": "先吃饱，再看谁家有趣。",
+     "result": "咪咪吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 1,
+      "tcm": 6,
+      "caveman": -1,
+      "guard": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 33,
+     "wood": 0,
+     "stone": 0,
+     "food": 9,
+     "houseLevel": 1,
+     "mood": "平静",
+     "pos": [
+      7.5,
+      17.5
+     ],
+     "zone": "farm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先吃饭，今天至少别饿着下班。",
+     "thought": "有粮就吃，安稳最要紧。",
+     "result": "小李吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 2,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 33,
+     "wood": 1,
+     "stone": 1,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "友好",
+     "pos": [
+      12.5,
+      19.5
+     ],
+     "zone": "village",
+     "action": "eat",
+     "targetId": null,
+     "speech": "吃点东西！锦鲤肯定在盯着我的血糖。",
+     "thought": "补足体力，防备下一场阴谋。",
+     "result": "阿强吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "tcm",
+     "action": "eat",
+     "target": null,
+     "text": "阿酮吃掉1份食物，饱餐一顿",
+     "speech": "先吃口粮，温水慢饮，养好脾胃。",
+     "thought": "饥饿伤脾，先把气血稳住。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "eat",
+     "target": null,
+     "text": "阿强吃掉1份食物，饱餐一顿",
+     "speech": "吃点东西！锦鲤肯定在盯着我的血糖。",
+     "thought": "补足体力，防备下一场阴谋。"
+    },
+    {
+     "actor": "guard",
+     "action": "eat",
+     "target": null,
+     "text": "小李吃掉1份食物，饱餐一顿",
+     "speech": "先吃饭，今天至少别饿着下班。",
+     "thought": "有粮就吃，安稳最要紧。"
+    },
+    {
+     "actor": "cat",
+     "action": "eat",
+     "target": null,
+     "text": "咪咪吃掉1份食物，饱餐一顿",
+     "speech": "空腹看世间，诗也只剩半句。",
+     "thought": "先吃饱，再看谁家有趣。"
+    },
+    {
+     "actor": "caveman",
+     "action": "eat",
+     "target": null,
+     "text": "姜大锤吃掉1份食物，饱餐一顿",
+     "speech": "肚子咕咕叫，吃了再去抡石斧！",
+     "thought": "先填肚子，别饿得没力气。"
+    },
+    {
+     "actor": "ceo",
+     "action": "eat",
+     "target": null,
+     "text": "林克吃掉1份食物，饱餐一顿",
+     "speech": "先补状态，木材垄断的KPI不能断！",
+     "thought": "饿着可没法扩大木材版图。"
+    }
+   ],
+   "highlights": [],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先补状态，木材垄断的KPI不能断！",
+     "thought": "饿着可没法扩大木材版图。"
+    },
+    {
+     "id": "tcm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先吃口粮，温水慢饮，养好脾胃。",
+     "thought": "饥饿伤脾，先把气血稳住。"
+    },
+    {
+     "id": "caveman",
+     "action": "eat",
+     "targetId": null,
+     "speech": "肚子咕咕叫，吃了再去抡石斧！",
+     "thought": "先填肚子，别饿得没力气。"
+    },
+    {
+     "id": "cat",
+     "action": "eat",
+     "targetId": null,
+     "speech": "空腹看世间，诗也只剩半句。",
+     "thought": "先吃饱，再看谁家有趣。"
+    },
+    {
+     "id": "guard",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先吃饭，今天至少别饿着下班。",
+     "thought": "有粮就吃，安稳最要紧。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "eat",
+     "targetId": null,
+     "speech": "吃点东西！锦鲤肯定在盯着我的血糖。",
+     "thought": "补足体力，防备下一场阴谋。"
+    }
+   ]
+  },
+  {
+   "turn": 10,
+   "day": 2,
+   "phase": "midnight",
+   "phaseName": "深夜",
+   "isNight": true,
+   "mobs": [
+    {
+     "id": "mob0",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      17.5,
+      15.5
+     ],
+     "hp": 0
+    },
+    {
+     "id": "mob1",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      7.5,
+      11.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob2",
+     "kind": "zombie",
+     "name": "方块僵尸",
+     "pos": [
+      11.5,
+      3.5
+     ],
+     "hp": 20
+    }
+   ],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 25,
+     "wood": 9,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "平静",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材垄断的KPI，今晚继续闭环！",
+     "thought": "木头越多，镇子越听我的。",
+     "result": "林克去森林砍树，获得2木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 3,
+      "caveman": 0,
+      "cat": -2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 25,
+     "wood": 3,
+     "stone": 0,
+     "food": 11,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      8.5,
+      11.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "ceo",
+     "speech": "林克，夜寒伤阳，借屋避一宿吧。",
+     "thought": "先安顿好，明早再去囤粮。",
+     "result": "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "ceo",
+     "relations": {
+      "ceo": 6,
+      "caveman": 0,
+      "cat": 6,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 25,
+     "wood": 4,
+     "stone": 2,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "平静",
+     "pos": [
+      18.3,
+      16.3
+     ],
+     "zone": "wild",
+     "action": "fight_mob",
+     "targetId": null,
+     "speech": "史莱姆！来吃我一斧！",
+     "thought": "夜里有怪，正好抡斧头。",
+     "result": "⚔️姜大锤英勇击退了绿史莱姆，缴获1木头！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 100,
+     "hunger": 25,
+     "wood": 1,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      10.5,
+      8.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "guard",
+     "speech": "借我一檐，夜色正好藏诗。",
+     "thought": "小李心软，今晚先不偷了。",
+     "result": "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "guard",
+     "relations": {
+      "ceo": 1,
+      "tcm": 6,
+      "caveman": -1,
+      "guard": 6,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 25,
+     "wood": 0,
+     "stone": 0,
+     "food": 9,
+     "houseLevel": 1,
+     "mood": "平静",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "farm",
+     "action": "rest",
+     "targetId": null,
+     "speech": "今晚谁也别吵我，明天还想辞职。",
+     "thought": "关门睡觉，安稳最要紧。",
+     "result": "小李找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 3,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 25,
+     "wood": 1,
+     "stone": 4,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "友好",
+     "pos": [
+      18.5,
+      3.5
+     ],
+     "zone": "quarry",
+     "action": "mine",
+     "targetId": null,
+     "speech": "我就知道！外星人怕石头，继续挖！",
+     "thought": "地堡还缺石头，不能停。",
+     "result": "阿强去矿区挖石头，获得3石头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": null,
+     "action": "spawn",
+     "target": null,
+     "text": "🌙夜幕降临，3只怪物在岛上出没：绿史莱姆、绿史莱姆、方块僵尸",
+     "speech": "",
+     "thought": ""
+    },
+    {
+     "actor": "caveman",
+     "action": "fight_mob",
+     "target": null,
+     "text": "⚔️姜大锤英勇击退了绿史莱姆，缴获1木头！",
+     "speech": "史莱姆！来吃我一斧！",
+     "thought": "夜里有怪，正好抡斧头。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "mine",
+     "target": null,
+     "text": "阿强去矿区挖石头，获得3石头",
+     "speech": "我就知道！外星人怕石头，继续挖！",
+     "thought": "地堡还缺石头，不能停。"
+    },
+    {
+     "actor": "tcm",
+     "action": "beg_shelter",
+     "target": "ceo",
+     "text": "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+     "speech": "林克，夜寒伤阳，借屋避一宿吧。",
+     "thought": "先安顿好，明早再去囤粮。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得2木头",
+     "speech": "木材垄断的KPI，今晚继续闭环！",
+     "thought": "木头越多，镇子越听我的。"
+    },
+    {
+     "actor": "cat",
+     "action": "beg_shelter",
+     "target": "guard",
+     "text": "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已",
+     "speech": "借我一檐，夜色正好藏诗。",
+     "thought": "小李心软，今晚先不偷了。"
+    },
+    {
+     "actor": "guard",
+     "action": "rest",
+     "target": null,
+     "text": "小李找地方歇了口气",
+     "speech": "今晚谁也别吵我，明天还想辞职。",
+     "thought": "关门睡觉，安稳最要紧。"
+    }
+   ],
+   "highlights": [
+    "⚔️姜大锤英勇击退了绿史莱姆，缴获1木头！",
+    "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+    "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材垄断的KPI，今晚继续闭环！",
+     "thought": "木头越多，镇子越听我的。"
+    },
+    {
+     "id": "tcm",
+     "action": "beg_shelter",
+     "targetId": "ceo",
+     "speech": "林克，夜寒伤阳，借屋避一宿吧。",
+     "thought": "先安顿好，明早再去囤粮。"
+    },
+    {
+     "id": "caveman",
+     "action": "fight_mob",
+     "targetId": null,
+     "speech": "史莱姆！来吃我一斧！",
+     "thought": "夜里有怪，正好抡斧头。"
+    },
+    {
+     "id": "cat",
+     "action": "beg_shelter",
+     "targetId": "guard",
+     "speech": "借我一檐，夜色正好藏诗。",
+     "thought": "小李心软，今晚先不偷了。"
+    },
+    {
+     "id": "guard",
+     "action": "rest",
+     "targetId": null,
+     "speech": "今晚谁也别吵我，明天还想辞职。",
+     "thought": "关门睡觉，安稳最要紧。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "mine",
+     "targetId": null,
+     "speech": "我就知道！外星人怕石头，继续挖！",
+     "thought": "地堡还缺石头，不能停。"
+    }
+   ]
+  },
+  {
+   "turn": 11,
+   "day": 2,
+   "phase": "late_night",
+   "phaseName": "后半夜",
+   "isNight": true,
+   "mobs": [
+    {
+     "id": "mob0",
+     "kind": "zombie",
+     "name": "方块僵尸",
+     "pos": [
+      16.5,
+      12.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob1",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      3.5,
+      13.5
+     ],
+     "hp": 0
+    },
+    {
+     "id": "mob2",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      17.5,
+      15.5
+     ],
+     "hp": 20
+    }
+   ],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 17,
+     "wood": 9,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      9.5,
+      11.5
+     ],
+     "zone": "forest",
+     "action": "rest",
+     "targetId": null,
+     "speech": "回屋复盘木材KPI，今晚先把安全闭环。",
+     "thought": "木材垄断，明早继续砍。",
+     "result": "林克找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 4,
+      "caveman": 0,
+      "cat": -2,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 17,
+     "wood": 3,
+     "stone": 0,
+     "food": 11,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      8.5,
+      11.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "ceo",
+     "speech": "林总，夜寒伤脾，再借宿一晚可好？",
+     "thought": "先安稳睡下，明日再种粮。",
+     "result": "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "ceo",
+     "relations": {
+      "ceo": 8,
+      "caveman": 0,
+      "cat": 6,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 17,
+     "wood": 5,
+     "stone": 2,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      4.3,
+      14.3
+     ],
+     "zone": "wild",
+     "action": "fight_mob",
+     "targetId": null,
+     "speech": "怪物！姜大锤来砍你！",
+     "thought": "夜里有怪，斧头正好派上用场。",
+     "result": "⚔️姜大锤英勇击退了绿史莱姆，缴获1木头！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 100,
+     "hunger": 17,
+     "wood": 1,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      10.5,
+      8.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "guard",
+     "speech": "夜风如刀，保安大哥，再收留我一夜？",
+     "thought": "有屋檐总比挨打强。",
+     "result": "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "guard",
+     "relations": {
+      "ceo": 1,
+      "tcm": 6,
+      "caveman": -1,
+      "guard": 8,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 17,
+     "wood": 0,
+     "stone": 0,
+     "food": 9,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "farm",
+     "action": "rest",
+     "targetId": null,
+     "speech": "今晚不值夜了，我只想安静睡觉。",
+     "thought": "屋里安全，明天再考虑辞职。",
+     "result": "小李找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 17,
+     "wood": 1,
+     "stone": 4,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      12.5,
+      19.5
+     ],
+     "zone": "quarry",
+     "action": "rest",
+     "targetId": null,
+     "speech": "我就知道！夜里的动静是外星人试探！",
+     "thought": "躲进堡垒，别暴露地堡计划。",
+     "result": "阿强找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": null,
+     "action": "spawn",
+     "target": null,
+     "text": "🌙夜幕降临，3只怪物在岛上出没：方块僵尸、绿史莱姆、绿史莱姆",
+     "speech": "",
+     "thought": ""
+    },
+    {
+     "actor": "guard",
+     "action": "rest",
+     "target": null,
+     "text": "小李找地方歇了口气",
+     "speech": "今晚不值夜了，我只想安静睡觉。",
+     "thought": "屋里安全，明天再考虑辞职。"
+    },
+    {
+     "actor": "caveman",
+     "action": "fight_mob",
+     "target": null,
+     "text": "⚔️姜大锤英勇击退了绿史莱姆，缴获1木头！",
+     "speech": "怪物！姜大锤来砍你！",
+     "thought": "夜里有怪，斧头正好派上用场。"
+    },
+    {
+     "actor": "tcm",
+     "action": "beg_shelter",
+     "target": "ceo",
+     "text": "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+     "speech": "林总，夜寒伤脾，再借宿一晚可好？",
+     "thought": "先安稳睡下，明日再种粮。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "rest",
+     "target": null,
+     "text": "阿强找地方歇了口气",
+     "speech": "我就知道！夜里的动静是外星人试探！",
+     "thought": "躲进堡垒，别暴露地堡计划。"
+    },
+    {
+     "actor": "ceo",
+     "action": "rest",
+     "target": null,
+     "text": "林克找地方歇了口气",
+     "speech": "回屋复盘木材KPI，今晚先把安全闭环。",
+     "thought": "木材垄断，明早继续砍。"
+    },
+    {
+     "actor": "cat",
+     "action": "beg_shelter",
+     "target": "guard",
+     "text": "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已",
+     "speech": "夜风如刀，保安大哥，再收留我一夜？",
+     "thought": "有屋檐总比挨打强。"
+    }
+   ],
+   "highlights": [
+    "⚔️姜大锤英勇击退了绿史莱姆，缴获1木头！",
+    "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+    "🚪咪咪夜里敲开小李的家门，被收留过夜，感激不已"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "rest",
+     "targetId": null,
+     "speech": "回屋复盘木材KPI，今晚先把安全闭环。",
+     "thought": "木材垄断，明早继续砍。"
+    },
+    {
+     "id": "tcm",
+     "action": "beg_shelter",
+     "targetId": "ceo",
+     "speech": "林总，夜寒伤脾，再借宿一晚可好？",
+     "thought": "先安稳睡下，明日再种粮。"
+    },
+    {
+     "id": "caveman",
+     "action": "fight_mob",
+     "targetId": null,
+     "speech": "怪物！姜大锤来砍你！",
+     "thought": "夜里有怪，斧头正好派上用场。"
+    },
+    {
+     "id": "cat",
+     "action": "beg_shelter",
+     "targetId": "guard",
+     "speech": "夜风如刀，保安大哥，再收留我一夜？",
+     "thought": "有屋檐总比挨打强。"
+    },
+    {
+     "id": "guard",
+     "action": "rest",
+     "targetId": null,
+     "speech": "今晚不值夜了，我只想安静睡觉。",
+     "thought": "屋里安全，明天再考虑辞职。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "rest",
+     "targetId": null,
+     "speech": "我就知道！夜里的动静是外星人试探！",
+     "thought": "躲进堡垒，别暴露地堡计划。"
+    }
+   ]
+  },
+  {
+   "turn": 12,
+   "day": 2,
+   "phase": "dawn",
+   "phaseName": "黎明",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 9,
+     "wood": 10,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI继续拉满，镇上的供应链得握在我手里。",
+     "thought": "先扩大木材垄断。",
+     "result": "林克去森林砍树，获得2木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 4,
+      "caveman": 0,
+      "cat": 0,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 9,
+     "wood": 3,
+     "stone": 0,
+     "food": 13,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "阿酮继续种粮，脾胃安稳了，皮质醇才会降。",
+     "thought": "囤粮才是长久之计。",
+     "result": "阿酮去农田耕作，收获2食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 8,
+      "caveman": 0,
+      "cat": 6,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 9,
+     "wood": 5,
+     "stone": 5,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      18.5,
+      6.5
+     ],
+     "zone": "quarry",
+     "action": "mine",
+     "targetId": null,
+     "speech": "石头！挖多些，晚上再找东西狠狠干一架！",
+     "thought": "石头木头都不能少。",
+     "result": "姜大锤去矿区挖石头，获得3石头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 100,
+     "hunger": 9,
+     "wood": 2,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      9.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "trade",
+     "targetId": "ceo",
+     "speech": "拿些粮换木吧，林克，别让仓库发霉。",
+     "thought": "顺手换点木，挺划算。",
+     "result": "🤝咪咪用1食物和林克换了1木头，关系升温",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 3,
+      "tcm": 6,
+      "caveman": -1,
+      "guard": 8,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 9,
+     "wood": 0,
+     "stone": 0,
+     "food": 12,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      7.5,
+      17.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "再攒点吃的，最好今天别出什么乱子。",
+     "thought": "安稳过日子就好。",
+     "result": "小李去农田耕作，收获3食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 9,
+     "wood": 1,
+     "stone": 7,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      18.5,
+      3.5
+     ],
+     "zone": "quarry",
+     "action": "mine",
+     "targetId": null,
+     "speech": "多挖石头！外星人最怕坚固的地堡，我就知道！",
+     "thought": "石头越多越安全。",
+     "result": "阿强去矿区挖石头，获得3石头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "guard",
+     "action": "farm",
+     "target": null,
+     "text": "小李去农田耕作，收获3食物",
+     "speech": "再攒点吃的，最好今天别出什么乱子。",
+     "thought": "安稳过日子就好。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得2木头",
+     "speech": "木材KPI继续拉满，镇上的供应链得握在我手里。",
+     "thought": "先扩大木材垄断。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "mine",
+     "target": null,
+     "text": "阿强去矿区挖石头，获得3石头",
+     "speech": "多挖石头！外星人最怕坚固的地堡，我就知道！",
+     "thought": "石头越多越安全。"
+    },
+    {
+     "actor": "tcm",
+     "action": "farm",
+     "target": null,
+     "text": "阿酮去农田耕作，收获2食物",
+     "speech": "阿酮继续种粮，脾胃安稳了，皮质醇才会降。",
+     "thought": "囤粮才是长久之计。"
+    },
+    {
+     "actor": "caveman",
+     "action": "mine",
+     "target": null,
+     "text": "姜大锤去矿区挖石头，获得3石头",
+     "speech": "石头！挖多些，晚上再找东西狠狠干一架！",
+     "thought": "石头木头都不能少。"
+    },
+    {
+     "actor": "cat",
+     "action": "trade",
+     "target": "ceo",
+     "text": "🤝咪咪用1食物和林克换了1木头，关系升温",
+     "speech": "拿些粮换木吧，林克，别让仓库发霉。",
+     "thought": "顺手换点木，挺划算。"
+    }
+   ],
+   "highlights": [],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI继续拉满，镇上的供应链得握在我手里。",
+     "thought": "先扩大木材垄断。"
+    },
+    {
+     "id": "tcm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "阿酮继续种粮，脾胃安稳了，皮质醇才会降。",
+     "thought": "囤粮才是长久之计。"
+    },
+    {
+     "id": "caveman",
+     "action": "mine",
+     "targetId": null,
+     "speech": "石头！挖多些，晚上再找东西狠狠干一架！",
+     "thought": "石头木头都不能少。"
+    },
+    {
+     "id": "cat",
+     "action": "trade",
+     "targetId": "ceo",
+     "speech": "拿些粮换木吧，林克，别让仓库发霉。",
+     "thought": "顺手换点木，挺划算。"
+    },
+    {
+     "id": "guard",
+     "action": "farm",
+     "targetId": null,
+     "speech": "再攒点吃的，最好今天别出什么乱子。",
+     "thought": "安稳过日子就好。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "mine",
+     "targetId": null,
+     "speech": "多挖石头！外星人最怕坚固的地堡，我就知道！",
+     "thought": "石头越多越安全。"
+    }
+   ]
+  },
+  {
+   "turn": 13,
+   "day": 3,
+   "phase": "morning",
+   "phaseName": "清晨",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 1,
+     "wood": 10,
+     "stone": 0,
+     "food": 2,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材垄断KPI还没闭环，继续砍！",
+     "thought": "石头短缺，先把木材优势做大。",
+     "result": "林克去森林砍树，获得2木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 4,
+      "caveman": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 1,
+     "wood": 3,
+     "stone": 1,
+     "food": 14,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "多囤些粮，脾胃安稳，心神才不乱。",
+     "thought": "粮仓还得继续充实。",
+     "result": "阿酮去农田耕作，收获2食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 8,
+      "caveman": 0,
+      "cat": 6,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 100,
+     "hunger": 1,
+     "wood": 5,
+     "stone": 8,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      18.5,
+      6.5
+     ],
+     "zone": "quarry",
+     "action": "mine",
+     "targetId": null,
+     "speech": "石头！再挖些，够硬才好！",
+     "thought": "不分享，自己攒。",
+     "result": "姜大锤去矿区挖石头，获得3石头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 100,
+     "hunger": 1,
+     "wood": 4,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      10.7,
+      11.8
+     ],
+     "zone": "village",
+     "action": "steal",
+     "targetId": "ceo",
+     "speech": "木高惹人妒，顺手摘两枝。",
+     "thought": "偷些木头，给自己搭个窝。",
+     "result": "😈咪咪悄悄顺走了林克的2木头，林克发现失窃后咬牙切齿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 2,
+      "tcm": 6,
+      "caveman": -1,
+      "guard": 8,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 36,
+     "wood": 0,
+     "stone": 0,
+     "food": 11,
+     "houseLevel": 1,
+     "mood": "友好",
+     "pos": [
+      7.5,
+      17.5
+     ],
+     "zone": "farm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先吃口饭，安安稳稳过完这班。",
+     "thought": "别饿着，明天再说辞职。",
+     "result": "小李吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 1,
+     "wood": 1,
+     "stone": 6,
+     "food": 1,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      14.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "trade",
+     "targetId": "tcm",
+     "speech": "我就知道！石头换粮，肯定有外星人的安排。",
+     "thought": "先换点粮，地堡计划不能断。",
+     "result": "🤝阿强用1石头和阿酮换了1食物，关系升温",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 2,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "guard",
+     "action": "eat",
+     "target": null,
+     "text": "小李吃掉1份食物，饱餐一顿",
+     "speech": "先吃口饭，安安稳稳过完这班。",
+     "thought": "别饿着，明天再说辞职。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得2木头",
+     "speech": "木材垄断KPI还没闭环，继续砍！",
+     "thought": "石头短缺，先把木材优势做大。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "trade",
+     "target": "tcm",
+     "text": "🤝阿强用1石头和阿酮换了1食物，关系升温",
+     "speech": "我就知道！石头换粮，肯定有外星人的安排。",
+     "thought": "先换点粮，地堡计划不能断。"
+    },
+    {
+     "actor": "caveman",
+     "action": "mine",
+     "target": null,
+     "text": "姜大锤去矿区挖石头，获得3石头",
+     "speech": "石头！再挖些，够硬才好！",
+     "thought": "不分享，自己攒。"
+    },
+    {
+     "actor": "cat",
+     "action": "steal",
+     "target": "ceo",
+     "text": "😈咪咪悄悄顺走了林克的2木头，林克发现失窃后咬牙切齿",
+     "speech": "木高惹人妒，顺手摘两枝。",
+     "thought": "偷些木头，给自己搭个窝。"
+    },
+    {
+     "actor": "tcm",
+     "action": "farm",
+     "target": null,
+     "text": "阿酮去农田耕作，收获2食物",
+     "speech": "多囤些粮，脾胃安稳，心神才不乱。",
+     "thought": "粮仓还得继续充实。"
+    }
+   ],
+   "highlights": [],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材垄断KPI还没闭环，继续砍！",
+     "thought": "石头短缺，先把木材优势做大。"
+    },
+    {
+     "id": "tcm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "多囤些粮，脾胃安稳，心神才不乱。",
+     "thought": "粮仓还得继续充实。"
+    },
+    {
+     "id": "caveman",
+     "action": "mine",
+     "targetId": null,
+     "speech": "石头！再挖些，够硬才好！",
+     "thought": "不分享，自己攒。"
+    },
+    {
+     "id": "cat",
+     "action": "steal",
+     "targetId": "ceo",
+     "speech": "木高惹人妒，顺手摘两枝。",
+     "thought": "偷些木头，给自己搭个窝。"
+    },
+    {
+     "id": "guard",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先吃口饭，安安稳稳过完这班。",
+     "thought": "别饿着，明天再说辞职。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "trade",
+     "targetId": "tcm",
+     "speech": "我就知道！石头换粮，肯定有外星人的安排。",
+     "thought": "先换点粮，地堡计划不能断。"
+    }
+   ]
+  },
+  {
+   "turn": 14,
+   "day": 3,
+   "phase": "noon",
+   "phaseName": "正午",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 28,
+     "wood": 10,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "友好",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先稳住状态，木材垄断的闭环不能断。",
+     "thought": "饿着掉效率，先补一口。",
+     "result": "林克吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 4,
+      "caveman": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 28,
+     "wood": 3,
+     "stone": 1,
+     "food": 13,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先吃口粮稳住气血，温水也别忘了。",
+     "thought": "粮仓充足，先顾脾胃。",
+     "result": "阿酮吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 8,
+      "caveman": 0,
+      "cat": 6,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 94,
+     "hunger": 0,
+     "wood": 5,
+     "stone": 10,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      18.5,
+      6.5
+     ],
+     "zone": "quarry",
+     "action": "mine",
+     "targetId": null,
+     "speech": "石头！多挖些，谁也别想分走！",
+     "thought": "地底还有石头，继续挖。",
+     "result": "姜大锤去矿区挖石头，获得2石头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 94,
+     "hunger": 0,
+     "wood": 0,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      14.5,
+      16.5
+     ],
+     "zone": "village",
+     "action": "build",
+     "targetId": null,
+     "speech": "借宿终究欠人情，不如自己筑个小窝。",
+     "thought": "四块木头，正好换个屋檐。",
+     "result": "🏠咪咪花4木头盖起了一座木屋！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 2,
+      "tcm": 6,
+      "caveman": -1,
+      "guard": 8,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 28,
+     "wood": 0,
+     "stone": 0,
+     "food": 13,
+     "houseLevel": 1,
+     "mood": "友好",
+     "pos": [
+      7.5,
+      17.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "多囤点粮，省得明天又得操心。",
+     "thought": "安稳日子，先从粮食开始。",
+     "result": "小李去农田耕作，收获2食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 0,
+      "cat": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 28,
+     "wood": 1,
+     "stone": 6,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "友好",
+     "pos": [
+      14.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先补给！外星人最爱趁人虚弱下手。",
+     "thought": "吃饱才有力气守住石头。",
+     "result": "阿强吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 2,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "conspiracy",
+     "action": "eat",
+     "target": null,
+     "text": "阿强吃掉1份食物，饱餐一顿",
+     "speech": "先补给！外星人最爱趁人虚弱下手。",
+     "thought": "吃饱才有力气守住石头。"
+    },
+    {
+     "actor": "guard",
+     "action": "farm",
+     "target": null,
+     "text": "小李去农田耕作，收获2食物",
+     "speech": "多囤点粮，省得明天又得操心。",
+     "thought": "安稳日子，先从粮食开始。"
+    },
+    {
+     "actor": "ceo",
+     "action": "eat",
+     "target": null,
+     "text": "林克吃掉1份食物，饱餐一顿",
+     "speech": "先稳住状态，木材垄断的闭环不能断。",
+     "thought": "饿着掉效率，先补一口。"
+    },
+    {
+     "actor": "tcm",
+     "action": "eat",
+     "target": null,
+     "text": "阿酮吃掉1份食物，饱餐一顿",
+     "speech": "先吃口粮稳住气血，温水也别忘了。",
+     "thought": "粮仓充足，先顾脾胃。"
+    },
+    {
+     "actor": "caveman",
+     "action": "mine",
+     "target": null,
+     "text": "姜大锤去矿区挖石头，获得2石头",
+     "speech": "石头！多挖些，谁也别想分走！",
+     "thought": "地底还有石头，继续挖。"
+    },
+    {
+     "actor": "cat",
+     "action": "build",
+     "target": null,
+     "text": "🏠咪咪花4木头盖起了一座木屋！",
+     "speech": "借宿终究欠人情，不如自己筑个小窝。",
+     "thought": "四块木头，正好换个屋檐。"
+    },
+    {
+     "actor": "caveman",
+     "action": "starve",
+     "target": null,
+     "text": "🍖姜大锤饿得头晕眼花，生命-6",
+     "speech": "",
+     "thought": ""
+    },
+    {
+     "actor": "cat",
+     "action": "starve",
+     "target": null,
+     "text": "🍖咪咪饿得头晕眼花，生命-6",
+     "speech": "",
+     "thought": ""
+    }
+   ],
+   "highlights": [
+    "🏠咪咪花4木头盖起了一座木屋！",
+    "🍖姜大锤饿得头晕眼花，生命-6",
+    "🍖咪咪饿得头晕眼花，生命-6"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先稳住状态，木材垄断的闭环不能断。",
+     "thought": "饿着掉效率，先补一口。"
+    },
+    {
+     "id": "tcm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先吃口粮稳住气血，温水也别忘了。",
+     "thought": "粮仓充足，先顾脾胃。"
+    },
+    {
+     "id": "caveman",
+     "action": "mine",
+     "targetId": null,
+     "speech": "石头！多挖些，谁也别想分走！",
+     "thought": "地底还有石头，继续挖。"
+    },
+    {
+     "id": "cat",
+     "action": "build",
+     "targetId": null,
+     "speech": "借宿终究欠人情，不如自己筑个小窝。",
+     "thought": "四块木头，正好换个屋檐。"
+    },
+    {
+     "id": "guard",
+     "action": "farm",
+     "targetId": null,
+     "speech": "多囤点粮，省得明天又得操心。",
+     "thought": "安稳日子，先从粮食开始。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先补给！外星人最爱趁人虚弱下手。",
+     "thought": "吃饱才有力气守住石头。"
+    }
+   ]
+  },
+  {
+   "turn": 15,
+   "day": 3,
+   "phase": "dusk",
+   "phaseName": "黄昏",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 20,
+     "wood": 13,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI继续拉满，镇上供应链得握在我手里。",
+     "thought": "先扩充木材垄断，再谈豪宅。",
+     "result": "林克去森林砍树，获得3木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 4,
+      "caveman": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 100,
+     "hunger": 20,
+     "wood": 3,
+     "stone": 1,
+     "food": 16,
+     "houseLevel": 0,
+     "mood": "饥饿",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "诸位先把脾胃养稳，种粮才是长久之计。",
+     "thought": "多囤些粮，少些饥饿伤身。",
+     "result": "阿酮去农田耕作，收获3食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 8,
+      "caveman": 0,
+      "cat": 6,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 88,
+     "hunger": 0,
+     "wood": 5,
+     "stone": 9,
+     "food": 1,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "village",
+     "action": "trade",
+     "targetId": "guard",
+     "speech": "拿石头换吃的，快些，肚子在叫！",
+     "thought": "先换到食物，别饿倒。",
+     "result": "🤝姜大锤用1石头和小李换了1食物，关系升温",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 2,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 100,
+     "hunger": 27,
+     "wood": 0,
+     "stone": 0,
+     "food": 0,
+     "houseLevel": 1,
+     "mood": "友好",
+     "pos": [
+      14.5,
+      16.5
+     ],
+     "zone": "village",
+     "action": "eat",
+     "targetId": null,
+     "speech": "饥饿咬人，诗意也得先靠一口粮。",
+     "thought": "吃饱了再看人间笑话。",
+     "result": "咪咪吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 2,
+      "tcm": 6,
+      "caveman": -1,
+      "guard": 8,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 20,
+     "wood": 0,
+     "stone": 1,
+     "food": 12,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "farm",
+     "action": "rest",
+     "targetId": null,
+     "speech": "我就想安静歇会儿，明天再考虑辞职。",
+     "thought": "屋里清静，今晚不折腾。",
+     "result": "小李找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 2,
+      "cat": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 20,
+     "wood": 1,
+     "stone": 9,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      18.5,
+      3.5
+     ],
+     "zone": "quarry",
+     "action": "mine",
+     "targetId": null,
+     "speech": "多囤石头！外星信号肯定就藏在矿脉里。",
+     "thought": "地堡还得更厚，不能信任何人。",
+     "result": "阿强去矿区挖石头，获得3石头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 2,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "conspiracy",
+     "action": "mine",
+     "target": null,
+     "text": "阿强去矿区挖石头，获得3石头",
+     "speech": "多囤石头！外星信号肯定就藏在矿脉里。",
+     "thought": "地堡还得更厚，不能信任何人。"
+    },
+    {
+     "actor": "cat",
+     "action": "eat",
+     "target": null,
+     "text": "咪咪吃掉1份食物，饱餐一顿",
+     "speech": "饥饿咬人，诗意也得先靠一口粮。",
+     "thought": "吃饱了再看人间笑话。"
+    },
+    {
+     "actor": "guard",
+     "action": "rest",
+     "target": null,
+     "text": "小李找地方歇了口气",
+     "speech": "我就想安静歇会儿，明天再考虑辞职。",
+     "thought": "屋里清静，今晚不折腾。"
+    },
+    {
+     "actor": "tcm",
+     "action": "farm",
+     "target": null,
+     "text": "阿酮去农田耕作，收获3食物",
+     "speech": "诸位先把脾胃养稳，种粮才是长久之计。",
+     "thought": "多囤些粮，少些饥饿伤身。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得3木头",
+     "speech": "木材KPI继续拉满，镇上供应链得握在我手里。",
+     "thought": "先扩充木材垄断，再谈豪宅。"
+    },
+    {
+     "actor": "caveman",
+     "action": "trade",
+     "target": "guard",
+     "text": "🤝姜大锤用1石头和小李换了1食物，关系升温",
+     "speech": "拿石头换吃的，快些，肚子在叫！",
+     "thought": "先换到食物，别饿倒。"
+    },
+    {
+     "actor": "caveman",
+     "action": "starve",
+     "target": null,
+     "text": "🍖姜大锤饿得头晕眼花，生命-6",
+     "speech": "",
+     "thought": ""
+    }
+   ],
+   "highlights": [
+    "🍖姜大锤饿得头晕眼花，生命-6"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI继续拉满，镇上供应链得握在我手里。",
+     "thought": "先扩充木材垄断，再谈豪宅。"
+    },
+    {
+     "id": "tcm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "诸位先把脾胃养稳，种粮才是长久之计。",
+     "thought": "多囤些粮，少些饥饿伤身。"
+    },
+    {
+     "id": "caveman",
+     "action": "trade",
+     "targetId": "guard",
+     "speech": "拿石头换吃的，快些，肚子在叫！",
+     "thought": "先换到食物，别饿倒。"
+    },
+    {
+     "id": "cat",
+     "action": "eat",
+     "targetId": null,
+     "speech": "饥饿咬人，诗意也得先靠一口粮。",
+     "thought": "吃饱了再看人间笑话。"
+    },
+    {
+     "id": "guard",
+     "action": "rest",
+     "targetId": null,
+     "speech": "我就想安静歇会儿，明天再考虑辞职。",
+     "thought": "屋里清静，今晚不折腾。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "mine",
+     "targetId": null,
+     "speech": "多囤石头！外星信号肯定就藏在矿脉里。",
+     "thought": "地堡还得更厚，不能信任何人。"
+    }
+   ]
+  },
+  {
+   "turn": 16,
+   "day": 3,
+   "phase": "midnight",
+   "phaseName": "深夜",
+   "isNight": true,
+   "mobs": [
+    {
+     "id": "mob0",
+     "kind": "zombie",
+     "name": "方块僵尸",
+     "pos": [
+      3.5,
+      13.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob1",
+     "kind": "zombie",
+     "name": "方块僵尸",
+     "pos": [
+      16.5,
+      12.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob2",
+     "kind": "zombie",
+     "name": "方块僵尸",
+     "pos": [
+      17.5,
+      15.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob3",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      11.5,
+      3.5
+     ],
+     "hp": 20
+    }
+   ],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 47,
+     "wood": 13,
+     "stone": 0,
+     "food": 0,
+     "houseLevel": 1,
+     "mood": "友好",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先补给再冲刺，木材垄断的闭环不能断。",
+     "thought": "粮食只剩一份，得稳住状态。",
+     "result": "林克吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 4,
+      "caveman": 0,
+      "cat": -4,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 91,
+     "hunger": 47,
+     "wood": 3,
+     "stone": 1,
+     "food": 15,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "阿酮把脉后得先吃饭，夜里别让皮质醇乱窜。",
+     "thought": "囤粮是为了活得久，先顾好自己。",
+     "result": "阿酮吃掉1份食物，饱餐一顿",
+     "sheltered": false,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 8,
+      "caveman": 0,
+      "cat": 6,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 98,
+     "hunger": 27,
+     "wood": 5,
+     "stone": 9,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "平静",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "village",
+     "action": "eat",
+     "targetId": null,
+     "speech": "肚子空，先吃！明天再找怪物狠狠干。",
+     "thought": "饿得发晕，吃完才有力气抡斧。",
+     "result": "姜大锤吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 2,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 100,
+     "hunger": 19,
+     "wood": 0,
+     "stone": 0,
+     "food": 0,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      14.5,
+      16.5
+     ],
+     "zone": "village",
+     "action": "rest",
+     "targetId": null,
+     "speech": "夜深猫归屋，偷来的风也该歇了。",
+     "thought": "有屋檐就不必逞强。",
+     "result": "咪咪找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 2,
+      "tcm": 6,
+      "caveman": -1,
+      "guard": 8,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 47,
+     "wood": 0,
+     "stone": 1,
+     "food": 11,
+     "houseLevel": 1,
+     "mood": "友好",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "farm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "吃饱守夜，明天辞职的力气也得留着。",
+     "thought": "有粮有屋，今晚总算安稳。",
+     "result": "小李吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 2,
+      "cat": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 12,
+     "wood": 1,
+     "stone": 9,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      12.5,
+      19.5
+     ],
+     "zone": "quarry",
+     "action": "rest",
+     "targetId": null,
+     "speech": "我先回堡垒观察，夜里的动静绝不简单！",
+     "thought": "地堡挡得住怪物，也挡得住信号。",
+     "result": "阿强找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 2,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": null,
+     "action": "spawn",
+     "target": null,
+     "text": "🌙夜幕降临，4只怪物在岛上出没：方块僵尸、方块僵尸、方块僵尸、绿史莱姆",
+     "speech": "",
+     "thought": ""
+    },
+    {
+     "actor": "caveman",
+     "action": "eat",
+     "target": null,
+     "text": "姜大锤吃掉1份食物，饱餐一顿",
+     "speech": "肚子空，先吃！明天再找怪物狠狠干。",
+     "thought": "饿得发晕，吃完才有力气抡斧。"
+    },
+    {
+     "actor": "tcm",
+     "action": "eat",
+     "target": null,
+     "text": "阿酮吃掉1份食物，饱餐一顿",
+     "speech": "阿酮把脉后得先吃饭，夜里别让皮质醇乱窜。",
+     "thought": "囤粮是为了活得久，先顾好自己。"
+    },
+    {
+     "actor": "cat",
+     "action": "rest",
+     "target": null,
+     "text": "咪咪找地方歇了口气",
+     "speech": "夜深猫归屋，偷来的风也该歇了。",
+     "thought": "有屋檐就不必逞强。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "rest",
+     "target": null,
+     "text": "阿强找地方歇了口气",
+     "speech": "我先回堡垒观察，夜里的动静绝不简单！",
+     "thought": "地堡挡得住怪物，也挡得住信号。"
+    },
+    {
+     "actor": "ceo",
+     "action": "eat",
+     "target": null,
+     "text": "林克吃掉1份食物，饱餐一顿",
+     "speech": "先补给再冲刺，木材垄断的闭环不能断。",
+     "thought": "粮食只剩一份，得稳住状态。"
+    },
+    {
+     "actor": "guard",
+     "action": "eat",
+     "target": null,
+     "text": "小李吃掉1份食物，饱餐一顿",
+     "speech": "吃饱守夜，明天辞职的力气也得留着。",
+     "thought": "有粮有屋，今晚总算安稳。"
+    },
+    {
+     "actor": "tcm",
+     "action": "mob_attack",
+     "target": null,
+     "text": "🧟夜里阿酮无家可归露宿野外，被绿史莱姆袭击，生命-9！",
+     "speech": "",
+     "thought": ""
+    }
+   ],
+   "highlights": [
+    "🧟夜里阿酮无家可归露宿野外，被绿史莱姆袭击，生命-9！"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先补给再冲刺，木材垄断的闭环不能断。",
+     "thought": "粮食只剩一份，得稳住状态。"
+    },
+    {
+     "id": "tcm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "阿酮把脉后得先吃饭，夜里别让皮质醇乱窜。",
+     "thought": "囤粮是为了活得久，先顾好自己。"
+    },
+    {
+     "id": "caveman",
+     "action": "eat",
+     "targetId": null,
+     "speech": "肚子空，先吃！明天再找怪物狠狠干。",
+     "thought": "饿得发晕，吃完才有力气抡斧。"
+    },
+    {
+     "id": "cat",
+     "action": "rest",
+     "targetId": null,
+     "speech": "夜深猫归屋，偷来的风也该歇了。",
+     "thought": "有屋檐就不必逞强。"
+    },
+    {
+     "id": "guard",
+     "action": "eat",
+     "targetId": null,
+     "speech": "吃饱守夜，明天辞职的力气也得留着。",
+     "thought": "有粮有屋，今晚总算安稳。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "rest",
+     "targetId": null,
+     "speech": "我先回堡垒观察，夜里的动静绝不简单！",
+     "thought": "地堡挡得住怪物，也挡得住信号。"
+    }
+   ]
+  },
+  {
+   "turn": 17,
+   "day": 3,
+   "phase": "late_night",
+   "phaseName": "后半夜",
+   "isNight": true,
+   "mobs": [
+    {
+     "id": "mob0",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      12.5,
+      21.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob1",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      16.5,
+      12.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob2",
+     "kind": "slime",
+     "name": "绿史莱姆",
+     "pos": [
+      17.5,
+      15.5
+     ],
+     "hp": 20
+    },
+    {
+     "id": "mob3",
+     "kind": "zombie",
+     "name": "方块僵尸",
+     "pos": [
+      7.5,
+      11.5
+     ],
+     "hp": 0
+    }
+   ],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 39,
+     "wood": 14,
+     "stone": 0,
+     "food": 0,
+     "houseLevel": 1,
+     "mood": "记仇",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI继续冲，垄断闭环不能断！",
+     "thought": "再多囤些木头，豪宅才有底气。",
+     "result": "林克去森林砍树，获得3木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 5,
+      "caveman": 0,
+      "cat": -8,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 91,
+     "hunger": 39,
+     "wood": 3,
+     "stone": 1,
+     "food": 15,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      8.5,
+      11.9
+     ],
+     "zone": "village",
+     "action": "beg_shelter",
+     "targetId": "ceo",
+     "speech": "林克，借我屋檐避一夜，先把脉再说。",
+     "thought": "昨夜挨了打，今晚得找个安稳处。",
+     "result": "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+     "sheltered": true,
+     "shelteredBy": "ceo",
+     "relations": {
+      "ceo": 10,
+      "caveman": 0,
+      "cat": 6,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 98,
+     "hunger": 19,
+     "wood": 5,
+     "stone": 10,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      8.3,
+      12.3
+     ],
+     "zone": "wild",
+     "action": "fight_mob",
+     "targetId": null,
+     "speech": "史莱姆！来吃俺一斧！",
+     "thought": "夜里有怪，正好抡斧头。",
+     "result": "⚔️姜大锤英勇击退了方块僵尸，缴获1石头！",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 2,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 100,
+     "hunger": 11,
+     "wood": 2,
+     "stone": 0,
+     "food": 0,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      10.7,
+      11.8
+     ],
+     "zone": "village",
+     "action": "steal",
+     "targetId": "ceo",
+     "speech": "木头流浪，猫爪替它寻个归处。",
+     "thought": "他木头堆得高，少两根也无妨。",
+     "result": "😈咪咪悄悄顺走了林克的2木头，林克发现失窃后咬牙切齿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 1,
+      "tcm": 6,
+      "caveman": -1,
+      "guard": 8,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 74,
+     "wood": 0,
+     "stone": 1,
+     "food": 10,
+     "houseLevel": 1,
+     "mood": "友好",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "farm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "吃饱再值夜，明天我就辞职。",
+     "thought": "先把肚子填上，别再饿着巡逻。",
+     "result": "小李吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 2,
+      "cat": 4,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 100,
+     "hunger": 4,
+     "wood": 1,
+     "stone": 9,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      12.5,
+      19.5
+     ],
+     "zone": "quarry",
+     "action": "rest",
+     "targetId": null,
+     "speech": "我就知道，夜里出门正中外星人的计！",
+     "thought": "守住地堡，别给锦鲤可乘之机。",
+     "result": "阿强找地方歇了口气",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 2,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": null,
+     "action": "spawn",
+     "target": null,
+     "text": "🌙夜幕降临，4只怪物在岛上出没：绿史莱姆、绿史莱姆、绿史莱姆、方块僵尸",
+     "speech": "",
+     "thought": ""
+    },
+    {
+     "actor": "tcm",
+     "action": "beg_shelter",
+     "target": "ceo",
+     "text": "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+     "speech": "林克，借我屋檐避一夜，先把脉再说。",
+     "thought": "昨夜挨了打，今晚得找个安稳处。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得3木头",
+     "speech": "木材KPI继续冲，垄断闭环不能断！",
+     "thought": "再多囤些木头，豪宅才有底气。"
+    },
+    {
+     "actor": "cat",
+     "action": "steal",
+     "target": "ceo",
+     "text": "😈咪咪悄悄顺走了林克的2木头，林克发现失窃后咬牙切齿",
+     "speech": "木头流浪，猫爪替它寻个归处。",
+     "thought": "他木头堆得高，少两根也无妨。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "rest",
+     "target": null,
+     "text": "阿强找地方歇了口气",
+     "speech": "我就知道，夜里出门正中外星人的计！",
+     "thought": "守住地堡，别给锦鲤可乘之机。"
+    },
+    {
+     "actor": "caveman",
+     "action": "fight_mob",
+     "target": null,
+     "text": "⚔️姜大锤英勇击退了方块僵尸，缴获1石头！",
+     "speech": "史莱姆！来吃俺一斧！",
+     "thought": "夜里有怪，正好抡斧头。"
+    },
+    {
+     "actor": "guard",
+     "action": "eat",
+     "target": null,
+     "text": "小李吃掉1份食物，饱餐一顿",
+     "speech": "吃饱再值夜，明天我就辞职。",
+     "thought": "先把肚子填上，别再饿着巡逻。"
+    }
+   ],
+   "highlights": [
+    "🚪阿酮夜里敲开林克的家门，被收留过夜，感激不已",
+    "⚔️姜大锤英勇击退了方块僵尸，缴获1石头！"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI继续冲，垄断闭环不能断！",
+     "thought": "再多囤些木头，豪宅才有底气。"
+    },
+    {
+     "id": "tcm",
+     "action": "beg_shelter",
+     "targetId": "ceo",
+     "speech": "林克，借我屋檐避一夜，先把脉再说。",
+     "thought": "昨夜挨了打，今晚得找个安稳处。"
+    },
+    {
+     "id": "caveman",
+     "action": "fight_mob",
+     "targetId": null,
+     "speech": "史莱姆！来吃俺一斧！",
+     "thought": "夜里有怪，正好抡斧头。"
+    },
+    {
+     "id": "cat",
+     "action": "steal",
+     "targetId": "ceo",
+     "speech": "木头流浪，猫爪替它寻个归处。",
+     "thought": "他木头堆得高，少两根也无妨。"
+    },
+    {
+     "id": "guard",
+     "action": "eat",
+     "targetId": null,
+     "speech": "吃饱再值夜，明天我就辞职。",
+     "thought": "先把肚子填上，别再饿着巡逻。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "rest",
+     "targetId": null,
+     "speech": "我就知道，夜里出门正中外星人的计！",
+     "thought": "守住地堡，别给锦鲤可乘之机。"
+    }
+   ]
+  },
+  {
+   "turn": 18,
+   "day": 3,
+   "phase": "dawn",
+   "phaseName": "黎明",
+   "isNight": false,
+   "mobs": [],
+   "villagers": [
+    {
+     "id": "ceo",
+     "hp": 100,
+     "hunger": 31,
+     "wood": 17,
+     "stone": 0,
+     "food": 0,
+     "houseLevel": 1,
+     "mood": "记仇",
+     "pos": [
+      3.5,
+      4.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI还差得远，继续扩大垄断。",
+     "thought": "先把木头握在手里。",
+     "result": "林克去森林砍树，获得3木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "tcm": 5,
+      "caveman": 0,
+      "cat": -8,
+      "guard": 0,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "tcm",
+     "hp": 91,
+     "hunger": 31,
+     "wood": 4,
+     "stone": 1,
+     "food": 16,
+     "houseLevel": 0,
+     "mood": "友好",
+     "pos": [
+      6.5,
+      19.5
+     ],
+     "zone": "farm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "多种些粮，大家的皮质醇都该降降了。",
+     "thought": "囤粮才是安稳的根本。",
+     "result": "阿酮去农田耕作，收获2食物",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 10,
+      "caveman": 0,
+      "cat": 8,
+      "guard": 0,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "caveman",
+     "hp": 98,
+     "hunger": 11,
+     "wood": 8,
+     "stone": 10,
+     "food": 0,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      4.5,
+      6.5
+     ],
+     "zone": "forest",
+     "action": "chop",
+     "targetId": null,
+     "speech": "砍木头！斧头喜欢这个！",
+     "thought": "木头拿来，谁也不给。",
+     "result": "姜大锤去森林砍树，获得3木头",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "cat": -4,
+      "guard": 2,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "cat",
+     "hp": 100,
+     "hunger": 3,
+     "wood": 1,
+     "stone": 0,
+     "food": 1,
+     "houseLevel": 1,
+     "mood": "饥饿",
+     "pos": [
+      14.5,
+      11.5
+     ],
+     "zone": "village",
+     "action": "trade",
+     "targetId": "tcm",
+     "speech": "以木换粮，饥肠也能写成诗。",
+     "thought": "老中医的粮最合我意。",
+     "result": "🤝咪咪用1木头和阿酮换了1食物，关系升温",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 1,
+      "tcm": 8,
+      "caveman": -1,
+      "guard": 8,
+      "conspiracy": 0
+     }
+    },
+    {
+     "id": "guard",
+     "hp": 100,
+     "hunger": 92,
+     "wood": 0,
+     "stone": 2,
+     "food": 8,
+     "houseLevel": 1,
+     "mood": "友好",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "farm",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先吃口饭，明天再考虑辞职。",
+     "thought": "别饿着，安稳最重要。",
+     "result": "小李吃掉1份食物，饱餐一顿",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 0,
+      "caveman": 2,
+      "cat": 4,
+      "conspiracy": 2
+     }
+    },
+    {
+     "id": "conspiracy",
+     "hp": 94,
+     "hunger": 0,
+     "wood": 1,
+     "stone": 8,
+     "food": 1,
+     "houseLevel": 2,
+     "mood": "饥饿",
+     "pos": [
+      11.5,
+      8.5
+     ],
+     "zone": "village",
+     "action": "trade",
+     "targetId": "guard",
+     "speech": "拿石头换粮？这肯定是锦鲤的安排！",
+     "thought": "先填肚子，石头还得继续囤。",
+     "result": "🤝阿强用1石头和小李换了1食物，关系升温",
+     "sheltered": true,
+     "shelteredBy": null,
+     "relations": {
+      "ceo": 0,
+      "tcm": 2,
+      "caveman": 4,
+      "cat": 0,
+      "guard": 2
+     }
+    }
+   ],
+   "events": [
+    {
+     "actor": "caveman",
+     "action": "chop",
+     "target": null,
+     "text": "姜大锤去森林砍树，获得3木头",
+     "speech": "砍木头！斧头喜欢这个！",
+     "thought": "木头拿来，谁也不给。"
+    },
+    {
+     "actor": "ceo",
+     "action": "chop",
+     "target": null,
+     "text": "林克去森林砍树，获得3木头",
+     "speech": "木材KPI还差得远，继续扩大垄断。",
+     "thought": "先把木头握在手里。"
+    },
+    {
+     "actor": "guard",
+     "action": "eat",
+     "target": null,
+     "text": "小李吃掉1份食物，饱餐一顿",
+     "speech": "先吃口饭，明天再考虑辞职。",
+     "thought": "别饿着，安稳最重要。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "trade",
+     "target": "guard",
+     "text": "🤝阿强用1石头和小李换了1食物，关系升温",
+     "speech": "拿石头换粮？这肯定是锦鲤的安排！",
+     "thought": "先填肚子，石头还得继续囤。"
+    },
+    {
+     "actor": "tcm",
+     "action": "farm",
+     "target": null,
+     "text": "阿酮去农田耕作，收获2食物",
+     "speech": "多种些粮，大家的皮质醇都该降降了。",
+     "thought": "囤粮才是安稳的根本。"
+    },
+    {
+     "actor": "cat",
+     "action": "trade",
+     "target": "tcm",
+     "text": "🤝咪咪用1木头和阿酮换了1食物，关系升温",
+     "speech": "以木换粮，饥肠也能写成诗。",
+     "thought": "老中医的粮最合我意。"
+    },
+    {
+     "actor": "conspiracy",
+     "action": "starve",
+     "target": null,
+     "text": "🍖阿强饿得头晕眼花，生命-6",
+     "speech": "",
+     "thought": ""
+    }
+   ],
+   "highlights": [
+    "🍖阿强饿得头晕眼花，生命-6"
+   ],
+   "decisions": [
+    {
+     "id": "ceo",
+     "action": "chop",
+     "targetId": null,
+     "speech": "木材KPI还差得远，继续扩大垄断。",
+     "thought": "先把木头握在手里。"
+    },
+    {
+     "id": "tcm",
+     "action": "farm",
+     "targetId": null,
+     "speech": "多种些粮，大家的皮质醇都该降降了。",
+     "thought": "囤粮才是安稳的根本。"
+    },
+    {
+     "id": "caveman",
+     "action": "chop",
+     "targetId": null,
+     "speech": "砍木头！斧头喜欢这个！",
+     "thought": "木头拿来，谁也不给。"
+    },
+    {
+     "id": "cat",
+     "action": "trade",
+     "targetId": "tcm",
+     "speech": "以木换粮，饥肠也能写成诗。",
+     "thought": "老中医的粮最合我意。"
+    },
+    {
+     "id": "guard",
+     "action": "eat",
+     "targetId": null,
+     "speech": "先吃口饭，明天再考虑辞职。",
+     "thought": "别饿着，安稳最重要。"
+    },
+    {
+     "id": "conspiracy",
+     "action": "trade",
+     "targetId": "guard",
+     "speech": "拿石头换粮？这肯定是锦鲤的安排！",
+     "thought": "先填肚子，石头还得继续囤。"
+    }
+   ]
+  }
+ ]
+}

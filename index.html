@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>AI 方块小世界 · 6-Luna 自治沙盒</title>
+<style>
+  :root { --panel: rgba(16, 20, 28, 0.84); --line: rgba(255,255,255,0.14); --gold: #ffd166; --ink: #f4f1e8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1020; color: var(--ink);
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+  #topbar { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 8px; align-items: center;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 8px; pointer-events: none; z-index: 5; flex-wrap: wrap; }
+  #topbar > * { pointer-events: auto; }
+  .chip { background: var(--panel); border: 2px solid #000; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.12);
+    padding: 6px 10px; font-weight: 700; font-size: 14px; backdrop-filter: blur(6px); }
+  #badge { font-size: 16px; letter-spacing: 1px; }
+  #badge.night { color: #9fc2ff; }
+  .btn { background: #3a3f4b; color: #fff; border: 2px solid #000; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.18);
+    padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn:active { transform: translateY(1px); }
+  .btn.on { background: #5a8f2a; }
+  .btn.gold { background: #b8860b; }
+  #powered { margin-left: auto; font-size: 12px; color: #c9f7c0; }
+  #progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--gold); z-index: 6; width: 0; }
+  #ticker { position: fixed; left: 10px; right: 10px; top: 58px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .tick { background: rgba(0,0,0,0.62); border-left: 4px solid #8bc34a; padding: 4px 8px; font-size: 13px; max-width: min(560px, 92vw); }
+  .tick.drama { border-left-color: #ff5252; background: rgba(60, 8, 8, 0.72); }
+  .tick.build { border-left-color: #ffd166; }
+  #drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; background: var(--panel); border-top: 3px solid #000;
+    backdrop-filter: blur(8px); transition: transform .25s ease; height: 46vh; display: flex; flex-direction: column; }
+  #drawer.closed { transform: translateY(calc(100% - 44px)); }
+  #drawerHead { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .tab { background: transparent; color: #ddd; border: 2px solid transparent; padding: 5px 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  .tab.on { border-color: #000; background: #5a8f2a; color: #fff; }
+  #toggleDrawer { margin-left: auto; }
+  #drawerBody { overflow: auto; padding: 8px 10px 16px; -webkit-overflow-scrolling: touch; }
+  .pane { display: none; }
+  .pane.on { display: block; }
+  .ev { display: grid; grid-template-columns: 78px 1fr; gap: 8px; padding: 6px 4px; border-bottom: 1px dashed rgba(255,255,255,0.08); font-size: 13px; }
+  .ev .when { color: #aab; font-size: 12px; }
+  .ev .say { color: #ffe7a3; margin-top: 2px; }
+  .ev .think { color: #9ad; font-size: 12px; }
+  .ev.drama { background: rgba(255, 82, 82, 0.12); }
+  .ev.build { background: rgba(255, 209, 102, 0.12); }
+  .ev.now { box-shadow: inset 3px 0 0 var(--gold); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .card { border: 2px solid #000; background: rgba(255,255,255,0.05); padding: 8px; cursor: pointer; }
+  .card.sel { outline: 3px solid var(--gold); }
+  .card h4 { margin: 0 0 4px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 12px; height: 12px; border: 2px solid #000; display: inline-block; }
+  .bar { height: 8px; background: #222; border: 1px solid #000; margin: 3px 0; position: relative; }
+  .bar > i { display: block; height: 100%; }
+  .meta { font-size: 12px; color: #ddd; line-height: 1.5; }
+  #relations { margin-top: 10px; font-size: 12px; overflow-x: auto; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid rgba(255,255,255,0.15); padding: 3px 6px; text-align: center; min-width: 34px; }
+  .neg { color: #ff8a80; font-weight: 700; }
+  .pos { color: #b9f6ca; }
+  .bubble { position: absolute; transform: translate(-50%, -100%); background: #fffdf5; color: #1b1b1b; border: 2px solid #111;
+    padding: 3px 6px; font-size: 12px; line-height: 1.3; max-width: 168px; pointer-events: none; box-shadow: 2px 2px 0 rgba(0,0,0,0.45); z-index: 3; }
+  .bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -5px; border: 5px solid transparent; border-top-color: #111; }
+  .bubble .who { font-weight: 800; font-size: 11px; }
+  .nametag { position: absolute; transform: translate(-50%, -100%); font-size: 12px; font-weight: 800; color: #fff;
+    text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000; pointer-events: none; white-space: nowrap; z-index: 2; text-align: center; }
+  .nametag .act { display: block; font-size: 11px; color: #ffe082; }
+  #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+  #liveBox label { display: block; margin: 6px 0 4px; font-size: 13px; }
+  #liveBox input, #liveBox select { width: 100%; padding: 8px; background: #11151d; color: #fff; border: 2px solid #000; font-size: 14px; }
+  #liveBox .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  #liveStatus { font-size: 12px; color: #cde; margin-top: 8px; white-space: pre-wrap; }
+  .hint { font-size: 12px; color: #aab; line-height: 1.5; }
+  #followChip { position: fixed; right: 10px; bottom: calc(46vh + 10px); z-index: 6; display: none; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; background: #0b1020; z-index: 20; font-size: 18px; }
+  @media (min-width: 900px) {
+    #drawer { left: auto; width: 420px; top: 0; height: auto; border-top: none; border-left: 3px solid #000; }
+    #drawer.closed { transform: translateX(100%); }
+    #ticker { right: 440px; }
+    #followChip { right: 440px; bottom: 16px; }
+    #topbar { right: 420px; }
+  }
+  @media (max-width: 520px) {
+    #powered { font-size: 11px; }
+    .chip, .btn { font-size: 12px; padding: 5px 7px; }
+  }
+</style>
+</head>
+<body>
+<div id="loading">正在生成方块小岛…</div>
+<div id="app"></div>
+<div id="labels"></div>
+<div id="progress"></div>
+<div id="topbar">
+  <div class="chip" id="badge">第1天 · 清晨</div>
+  <button class="btn" id="playBtn">⏸ 暂停</button>
+  <button class="btn on" data-speed="1">1x</button>
+  <button class="btn" data-speed="2">2x</button>
+  <button class="btn" data-speed="4">4x</button>
+  <button class="btn gold" id="liveBtn">上帝继续演进</button>
+  <div class="chip" id="powered">Powered by gpt-6-luna</div>
+</div>
+<div id="ticker"></div>
+<button class="btn" id="followChip">取消跟随</button>
+<div id="drawer">
+  <div id="drawerHead">
+    <button class="tab on" data-pane="timeline">📜 实况解说</button>
+    <button class="tab" data-pane="status">👥 居民 &amp; 关系</button>
+    <button class="tab" data-pane="live">🛸 上帝模式</button>
+    <button class="btn" id="toggleDrawer">收起</button>
+  </div>
+  <div id="drawerBody">
+    <div class="pane on" id="pane-timeline"></div>
+    <div class="pane" id="pane-status"></div>
+    <div class="pane" id="pane-live">
+      <div id="liveBox">
+        <p class="hint">已记录的 3 天 18 回合全部由 <b>gpt-6-luna</b> 自主决策，没有任何预设剧本。想继续看下去，可以临时粘贴一个 OpenAI Key（只保存在本机浏览器的 sessionStorage，关闭标签页即清除，绝不会写进网页代码）。</p>
+        <label for="keyInput">临时 OpenAI API Key</label>
+        <input id="keyInput" type="password" autocomplete="off" placeholder="临时 Key（仅存 sessionStorage）" />
+        <label for="disaster">空投事件（可选）</label>
+        <select id="disaster">
+          <option value="">不空投，让他们自己过日子</option>
+          <option value="陨石砸中矿区，矿区冒烟，石头变得稀缺">☄️ 陨石砸中矿区</option>
+          <option value="广场池塘里的锦鲤集体举牌要求涨工资">🐟 锦鲤举牌罢工</option>
+          <option value="全岛突然停电，火把全部熄灭">🕯️ 全岛停电</option>
+          <option value="天上掉下一个装满食物的宝箱">🎁 天降食物宝箱</option>
+          <option value="一只巨大的外星飞碟悬停在村庄上空">🛸 外星飞碟降临</option>
+        </select>
+        <div class="row">
+          <button class="btn gold" id="nextTurnBtn">继续推演下一回合</button>
+          <button class="btn" id="forgetKey">清除临时 Key</button>
+        </div>
+        <div id="liveStatus"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const ACTION_ICON = {
+  chop: "🪓砍树", mine: "⛏️挖矿", farm: "🌾种田", build: "🏠盖房", eat: "🍖吃饭",
+  trade: "🤝交易", steal: "😈偷窃", beg_shelter: "🚪蹭房", fight_mob: "⚔️打怪", rest: "💤休息"
+};
+const PHASE_ORDER = [
+  ["morning", "清晨", false], ["noon", "正午", false], ["dusk", "黄昏", false],
+  ["midnight", "深夜", true], ["late_night", "后半夜", true], ["dawn", "黎明", false]
+];
+
+const sim = await fetch("sim_log.json", { cache: "no-store" }).then(r => r.json());
+const frames = sim.frames;
+const META = Object.fromEntries(sim.villagers.map(v => [v.id, v]));
+const IDS = sim.villagers.map(v => v.id);
+
+function mulberry(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function pxTex(draw, seed = 1) {
+  const c = document.createElement("canvas"); c.width = 16; c.height = 16;
+  const g = c.getContext("2d");
+  draw(g, mulberry(seed));
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.generateMipmaps = false;
+  return t;
+}
+function noiseFill(g, rnd, base, variants, n = 46) {
+  g.fillStyle = base; g.fillRect(0, 0, 16, 16);
+  for (let i = 0; i < n; i++) { g.fillStyle = variants[Math.floor(rnd() * variants.length)]; g.fillRect(Math.floor(rnd() * 16), Math.floor(rnd() * 16), 1, 1); }
+}
+const TEX = {
+  grassTop: pxTex((g, r) => noiseFill(g, r, "#5fae3a", ["#4f9a30", "#6fc247", "#78cc4e", "#559f33"], 70), 3),
+  grassSide: pxTex((g, r) => {
+    noiseFill(g, r, "#8a5a34", ["#7a4e2c", "#9a6840", "#6e4526"], 50);
+    g.fillStyle = "#5fae3a"; g.fillRect(0, 0, 16, 3);
+    for (let x = 0; x < 16; x++) { const h = 1 + Math.floor(r() * 3); g.fillStyle = r() > 0.5 ? "#5fae3a" : "#4f9a30"; g.fillRect(x, 3, 1, h); }
+  }, 4),
+  dirt: pxTex((g, r) => noiseFill(g, r, "#8a5a34", ["#7a4e2c", "#9a6840", "#6e4526", "#a07048"], 60), 5),
+  stone: pxTex((g, r) => noiseFill(g, r, "#8d8d8d", ["#7a7a7a", "#9c9c9c", "#6f6f6f"], 60), 6),
+  cobble: pxTex((g, r) => {
+    noiseFill(g, r, "#5c5c5c", ["#505050"], 20);
+    const cells = [[0,0,7,6],[8,0,8,5],[0,7,5,5],[6,6,6,6],[13,6,3,6],[0,13,8,3],[9,13,7,3]];
+    for (const [x,y,w,h] of cells) { g.fillStyle = r() > 0.5 ? "#8a8a8a" : "#7d7d7d"; g.fillRect(x, y, w - 1, h - 1); g.fillStyle = "#a4a4a4"; g.fillRect(x, y, w - 1, 1); }
+  }, 7),
+  sand: pxTex((g, r) => noiseFill(g, r, "#dccf8e", ["#d2c480", "#e6da9c", "#cabb74"], 50), 8),
+  water: pxTex((g, r) => { noiseFill(g, r, "#2f6fd6", ["#2a64c4", "#3b7be0", "#275bb4"], 40); g.fillStyle = "#5b97f0"; for (let i = 0; i < 5; i++) g.fillRect(Math.floor(r()*12), Math.floor(r()*16), 3, 1); }, 9),
+  bark: pxTex((g, r) => { noiseFill(g, r, "#6b4a2b", ["#5a3d22", "#7c5834"], 30); g.fillStyle = "#4e341c"; for (let x = 1; x < 16; x += 4) g.fillRect(x, 0, 1, 16); }, 10),
+  logTop: pxTex((g, r) => { noiseFill(g, r, "#b08a55", ["#a37e4b"], 20); g.strokeStyle = "#6b4a2b"; g.strokeRect(2.5, 2.5, 11, 11); g.strokeRect(5.5, 5.5, 5, 5); }, 11),
+  leaves: pxTex((g, r) => noiseFill(g, r, "#3f8f2a", ["#347a22", "#4ea336", "#2c6a1c", "#59b53e"], 90), 12),
+  planks: pxTex((g, r) => { noiseFill(g, r, "#b8894f", ["#a87a43", "#c6965a"], 30); g.fillStyle = "#7a5730"; for (let y = 3; y < 16; y += 4) g.fillRect(0, y, 16, 1); g.fillRect(5, 0, 1, 3); g.fillRect(11, 4, 1, 3); g.fillRect(3, 8, 1, 3); g.fillRect(9, 12, 1, 3); }, 13),
+  farmland: pxTex((g, r) => { noiseFill(g, r, "#5a3a20", ["#4c3019", "#684426"], 40); g.fillStyle = "#3e2714"; for (let x = 1; x < 16; x += 4) g.fillRect(x, 0, 2, 16); }, 14),
+  wheat: pxTex((g) => { g.clearRect(0,0,16,16); for (let x = 1; x < 16; x += 3) { g.fillStyle = "#c9a233"; g.fillRect(x, 3, 1, 13); g.fillStyle = "#f0d060"; g.fillRect(x - 1, 2, 3, 4); } }, 15),
+  door: pxTex((g) => { g.fillStyle = "#7a5230"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#5e3d22"; g.fillRect(2, 2, 12, 14); g.fillStyle = "#d8c27a"; g.fillRect(11, 8, 2, 2); }, 18),
+  glow: pxTex((g) => { g.fillStyle = "#6b4a2b"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#ffe08a"; g.fillRect(2, 2, 12, 12); g.fillStyle = "#fff6cc"; g.fillRect(4, 4, 8, 8); g.fillStyle = "#8a5a2b"; g.fillRect(7, 2, 2, 12); g.fillRect(2, 7, 12, 2); }, 17),
+};
+function lam(map, extra = {}) { return new THREE.MeshLambertMaterial({ map, ...extra }); }
+function sideMats(side, top, bottom) { const s = lam(side); return [s, s, lam(top), lam(bottom || top), s, s]; }
+
+const app = document.getElementById("app");
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 400);
+camera.position.set(28, 24, 33);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(12, 1.2, 12);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.48;
+controls.minDistance = 6;
+controls.maxDistance = 78;
+
+const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x5a4630, 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(22, 36, 16);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
+sun.shadow.bias = -0.0006;
+scene.add(sun);
+sun.target.position.set(12, 0, 12);
+scene.add(sun.target);
+
+{
+  const pts = [];
+  const rnd = mulberry(99);
+  for (let i = 0; i < 520; i++) {
+    const a = rnd() * Math.PI * 2, b = rnd() * Math.PI * 0.46 + 0.06, R = 170;
+    pts.push(12 + Math.cos(a) * Math.cos(b) * R, Math.sin(b) * R, 12 + Math.sin(a) * Math.cos(b) * R);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, transparent: true, opacity: 0, sizeAttenuation: false })));
+}
+const stars = scene.children.find(o => o.isPoints);
+
+const M = sim.map;
+const box = new THREE.BoxGeometry(1, 1, 1);
+const world = new THREE.Group();
+scene.add(world);
+const dummy = new THREE.Object3D();
+function addInstanced(geo, mat, items, cast = true) {
+  if (!items.length) return null;
+  const mesh = new THREE.InstancedMesh(geo, mat, items.length);
+  items.forEach((it, i) => {
+    dummy.position.set(it[0], it[1], it[2]);
+    dummy.scale.set(it[3] ?? 1, it[4] ?? 1, it[5] ?? 1);
+    dummy.rotation.set(0, it[6] ?? 0, 0);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  });
+  mesh.castShadow = cast; mesh.receiveShadow = true;
+  world.add(mesh);
+  return mesh;
+}
+const grassItems = [], dirtItems = [], stoneItems = [], sandItems = [], farmItems = [], waterItems = [];
+for (let z = 0; z < 24; z++) for (let x = 0; x < 24; x++) {
+  const t = M.tiles[z][x];
+  const cx = x + 0.5, cz = z + 0.5;
+  if (t === "water") { waterItems.push([cx, -0.62, cz]); stoneItems.push([cx, -1.7, cz]); continue; }
+  if (t === "pond") { waterItems.push([cx, 0.18, cz, 1, 0.7, 1]); stoneItems.push([cx, -0.7, cz]); continue; }
+  stoneItems.push([cx, -1.0, cz]);
+  if (t === "sand") { sandItems.push([cx, -0.08, cz, 1, 0.84, 1]); continue; }
+  dirtItems.push([cx, 0.0, cz]);
+  if (t === "grass" || t === "farmland") grassItems.push([cx, 0.0, z + 0.5]);
+  if (t === "farmland") farmItems.push([cx, 0.56, cz, 1, 0.12, 1]);
+}
+const ocean = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshLambertMaterial({ map: TEX.water, transparent: true, opacity: 0.9 }));
+ocean.material.map = TEX.water.clone();
+ocean.material.map.wrapS = ocean.material.map.wrapT = THREE.RepeatWrapping;
+ocean.material.map.repeat.set(90, 90);
+ocean.material.map.needsUpdate = true;
+ocean.rotation.x = -Math.PI / 2;
+ocean.position.set(12, -0.2, 12);
+scene.add(ocean);
+
+addInstanced(box, lam(TEX.stone), stoneItems, false);
+addInstanced(box, sideMats(TEX.dirt, TEX.dirt), dirtItems);
+addInstanced(box, sideMats(TEX.grassSide, TEX.grassTop, TEX.dirt), grassItems);
+addInstanced(box, lam(TEX.sand), sandItems);
+addInstanced(box, lam(TEX.farmland), farmItems, false);
+addInstanced(box, new THREE.MeshLambertMaterial({ map: TEX.water, transparent: true, opacity: 0.82 }), waterItems, false);
+
+const trunkItems = [], leafItems = [];
+for (const [x, z, h] of M.trees) {
+  for (let i = 0; i < h; i++) trunkItems.push([x + 0.5, 1.0 + i, z + 0.5, 0.55, 1, 0.55]);
+  const top = 1.0 + h;
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+    if (Math.abs(dx) === 1 && Math.abs(dz) === 1 && (x + z) % 3 === 0) continue;
+    leafItems.push([x + 0.5 + dx, top - 0.45, z + 0.5 + dz]);
+    if (Math.abs(dx) + Math.abs(dz) <= 1) leafItems.push([x + 0.5 + dx, top + 0.55, z + 0.5 + dz]);
+  }
+  leafItems.push([x + 0.5, top + 1.5, z + 0.5]);
+}
+addInstanced(box, sideMats(TEX.bark, TEX.logTop), trunkItems);
+addInstanced(box, lam(TEX.leaves), leafItems);
+const rockItems = [];
+for (const [x, z, h] of M.rocks) for (let i = 0; i < h; i++) rockItems.push([x + 0.5, 0.9 + i * 0.75, z + 0.5, 0.95, 0.8, 0.9]);
+addInstanced(box, lam(TEX.cobble), rockItems);
+{
+  const cropMat = new THREE.MeshLambertMaterial({ map: TEX.wheat, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide });
+  const plane = new THREE.PlaneGeometry(0.9, 0.85);
+  const crops = M.crops;
+  if (crops.length) {
+    const mesh = new THREE.InstancedMesh(plane, cropMat, crops.length * 2);
+    let i = 0;
+    for (const [x, z] of crops) for (const rot of [Math.PI / 4, -Math.PI / 4]) {
+      dummy.position.set(x + 0.5, 1.02, z + 0.5); dummy.rotation.set(0, rot, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+      mesh.setMatrixAt(i++, dummy.matrix);
+    }
+    world.add(mesh);
+  }
+}
+
+const torchLights = [];
+function addTorch(x, z) {
+  const g = new THREE.Group();
+  const stick = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 0.12), lam(TEX.bark));
+  stick.position.y = 0.36;
+  const flame = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.2), new THREE.MeshBasicMaterial({ color: 0xffc24a }));
+  flame.position.y = 0.8;
+  g.add(stick, flame);
+  g.position.set(x, 0.5, z);
+  world.add(g);
+  const light = new THREE.PointLight(0xffa640, 0, 8, 1.5);
+  light.position.set(x, 1.7, z);
+  world.add(light);
+  torchLights.push(light);
+}
+[[8.2, 8.2], [15.8, 8.2], [8.2, 15.8], [15.8, 15.8], [12, 12], [6.2, 12.2], [17.4, 11]].forEach(([x, z]) => addTorch(x, z));
+
+const glowMats = [];
+const houses = {};
+function makeHouse(level, color) {
+  const g = new THREE.Group();
+  const wallMat = level >= 2 ? lam(TEX.cobble) : lam(TEX.planks);
+  const roofMat = level >= 2 ? lam(TEX.stone) : lam(TEX.bark);
+  const W = 3;
+  const H = level >= 2 ? 3 : 2;
+  for (let dx = 0; dx < W; dx++) for (let dz = 0; dz < W; dz++) {
+    const edge = dx === 0 || dz === 0 || dx === W - 1 || dz === W - 1;
+    if (!edge) continue;
+    for (let y = 0; y < H; y++) {
+      if (dz === W - 1 && dx === 1 && y < 2) {
+        if (y === 0) {
+          const door = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.55, 0.1), lam(TEX.door));
+          door.position.set(dx, 0.78, dz + 0.46);
+          g.add(door);
+        }
+        continue;
+      }
+      const isWindow = y === 1 && ((dz === 0 && dx === 1) || (dx === 0 && dz === 1) || (dx === W - 1 && dz === 1));
+      const mat = isWindow ? new THREE.MeshLambertMaterial({ map: TEX.glow, emissive: 0xffb347, emissiveIntensity: 0 }) : wallMat;
+      if (isWindow) glowMats.push(mat);
+      const m = new THREE.Mesh(box, mat);
+      m.position.set(dx, y + 0.5, dz);
+      m.castShadow = true; m.receiveShadow = true;
+      g.add(m);
+    }
+  }
+  for (let layer = 0; layer < 2; layer++) {
+    const s = W + 0.5 - layer * 1.15;
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(s, 0.45, s), roofMat);
+    roof.position.set(1, H + 0.22 + layer * 0.45, 1);
+    roof.castShadow = true;
+    g.add(roof);
+  }
+  if (level >= 2) {
+    for (const [cx, cz] of [[-0.15, -0.15], [2.15, -0.15], [-0.15, 2.15], [2.15, 2.15]]) {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), lam(TEX.cobble));
+      c.position.set(cx, H + 1.15, cz);
+      c.castShadow = true;
+      g.add(c);
+    }
+  }
+  const pole = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.5, 0.08), lam(TEX.bark));
+  pole.position.set(1, H + 1.5, 1);
+  g.add(pole);
+  const banner = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.7), new THREE.MeshLambertMaterial({ color }));
+  banner.position.set(1, H + 1.85, 1.4);
+  g.add(banner);
+  return g;
+}
+for (const id of IDS) {
+  const [px, pz] = M.plots[id];
+  houses[id] = { level: 0, group: null, pop: 1, px, pz };
+}
+
+function shade(hex, f) { const c = new THREE.Color(hex); c.multiplyScalar(f); return c; }
+const villagers = {};
+function makeVillager(meta) {
+  const g = new THREE.Group();
+  const skin = meta.id === "cat" ? "#f0a23c" : meta.id === "caveman" ? "#c98a5a" : "#e8b88a";
+  const outfit = meta.color;
+  const skinMat = new THREE.MeshLambertMaterial({ color: skin });
+  const outMat = new THREE.MeshLambertMaterial({ color: outfit });
+  const darkMat = new THREE.MeshLambertMaterial({ color: shade(outfit, 0.55) });
+  const legMat = meta.id === "caveman" ? new THREE.MeshLambertMaterial({ color: "#8d4b28" }) : darkMat;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.68, 0.28), outMat);
+  body.position.y = 0.76;
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), skinMat);
+  head.position.y = 1.36;
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
+  for (const ex of [-0.12, 0.12]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.02), eyeMat); e.position.set(ex, 0.02, 0.255); head.add(e); }
+  const arms = [], legs = [];
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Group();
+    const am = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.64, 0.22), meta.id === "caveman" || meta.id === "cat" ? skinMat : outMat);
+    am.position.y = -0.3;
+    arm.add(am);
+    arm.position.set(s * 0.36, 1.05, 0);
+    g.add(arm); arms.push(arm);
+    const leg = new THREE.Group();
+    const lm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.24), legMat);
+    lm.position.y = -0.21;
+    leg.add(lm);
+    leg.position.set(s * 0.13, 0.42, 0);
+    g.add(leg); legs.push(leg);
+  }
+  g.add(body, head);
+  if (meta.id === "cat") {
+    for (const s of [-1, 1]) { const ear = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.12), skinMat); ear.position.set(s * 0.16, 0.33, 0); head.add(ear); }
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.55), skinMat); tail.position.set(0, 0.62, -0.38); tail.rotation.x = -0.7; g.add(tail);
+    for (const s of [-1, 1]) { const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.02), new THREE.MeshLambertMaterial({ color: 0xb86a18 })); stripe.position.set(s * 0.2, 0.16, 0.255); head.add(stripe); }
+  } else if (meta.id === "ceo") {
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.14, 0.54), new THREE.MeshLambertMaterial({ color: 0x1c1c1c })); hair.position.y = 0.24; head.add(hair);
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.38, 0.03), new THREE.MeshLambertMaterial({ color: 0xd42a2a })); tie.position.set(0, 0.08, 0.15); body.add(tie);
+  } else if (meta.id === "tcm") {
+    const robe = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.46, 0.34), outMat); robe.position.y = -0.42; body.add(robe);
+    const hat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.32), new THREE.MeshLambertMaterial({ color: 0x0d5c38 })); hat.position.y = 0.32; head.add(hat);
+  } else if (meta.id === "caveman") {
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.22, 0.56), new THREE.MeshLambertMaterial({ color: 0x4a2a14 })); hair.position.y = 0.22; head.add(hair);
+    const axe = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.72, 0.07), lam(TEX.bark));
+    const headA = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.1), lam(TEX.cobble)); headA.position.y = 0.28;
+    axe.add(handle, headA); axe.position.set(0, -0.58, 0.16); axe.rotation.x = Math.PI / 2.1;
+    arms[1].add(axe);
+  } else if (meta.id === "guard") {
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.56), darkMat); cap.position.y = 0.3; head.add(cap);
+    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.22), darkMat); brim.position.set(0, 0.23, 0.34); head.add(brim);
+  } else if (meta.id === "conspiracy") {
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.34, 0.6), outMat); hood.position.set(0, 0.16, -0.02); head.add(hood);
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.scale.setScalar(1.2);
+  world.add(g);
+  const tag = document.createElement("div");
+  tag.className = "nametag";
+  tag.innerHTML = '<span class="nm"></span><span class="act"></span>';
+  tag.querySelector(".nm").textContent = meta.short;
+  tag.querySelector(".nm").style.color = "#fff";
+  document.getElementById("labels").appendChild(tag);
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.style.display = "none";
+  document.getElementById("labels").appendChild(bubble);
+  return { g, arms, legs, tag, bubble, meta, cur: new THREE.Vector3(), from: new THREE.Vector3(), to: new THREE.Vector3(), phase: Math.random() * 6, data: null };
+}
+for (const v of sim.villagers) villagers[v.id] = makeVillager(v);
+
+const mobPool = [];
+function makeMob(kind) {
+  const g = new THREE.Group();
+  if (kind === "slime") {
+    const outer = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.72, 0.85), new THREE.MeshLambertMaterial({ color: 0x62d85c, transparent: true, opacity: 0.8 }));
+    outer.position.y = 0.36;
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.42), new THREE.MeshLambertMaterial({ color: 0x2c8a32 }));
+    core.position.y = 0.32;
+    g.add(outer, core);
+    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.02), new THREE.MeshBasicMaterial({ color: 0x0b2a0b })); e.position.set(s * 0.16, 0.44, 0.43); g.add(e); }
+  } else {
+    const skin = new THREE.MeshLambertMaterial({ color: 0x4f9a45 });
+    const shirt = new THREE.MeshLambertMaterial({ color: 0x2a7f86 });
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skin); head.position.y = 1.35;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.66, 0.26), shirt); body.position.y = 0.78;
+    g.add(head, body);
+    for (const s of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.58, 0.18), skin); arm.position.set(s * 0.33, 0.98, 0.26); arm.rotation.x = -Math.PI / 2.2; g.add(arm);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.45, 0.2), new THREE.MeshLambertMaterial({ color: 0x343878 })); leg.position.set(s * 0.12, 0.22, 0); g.add(leg);
+      const e = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.02), new THREE.MeshBasicMaterial({ color: 0x111 })); e.position.set(s * 0.11, 0.02, 0.235); head.add(e);
+    }
+  }
+  g.userData.kind = kind;
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.visible = false;
+  world.add(g);
+  return g;
+}
+
+let frameIdx = 0;
+let frameT = 0;
+let playing = true;
+let speed = 1;
+let followId = null;
+const FRAME_SEC = 7.5;
+
+const timelineEl = document.getElementById("pane-timeline");
+const statusEl = document.getElementById("pane-status");
+const badge = document.getElementById("badge");
+const ticker = document.getElementById("ticker");
+
+function dramaClass(text) {
+  if (/偷|袭击|恨|门外|回绝|揍/.test(text)) return "drama";
+  if (/盖起|升级|收留/.test(text)) return "build";
+  return "";
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function renderTimeline(upto) {
+  let html = "";
+  for (let i = upto; i >= 0; i--) {
+    const f = frames[i];
+    for (let j = f.events.length - 1; j >= 0; j--) {
+      const e = f.events[j];
+      html += '<div class="ev ' + dramaClass(e.text) + (i === upto ? " now" : "") + '"><div class="when">第' + f.day + '天<br>' + esc(f.phaseName) + '</div><div><div>' + esc(e.text) + '</div>' + (e.speech ? '<div class="say">“' + esc(e.speech) + '”</div>' : "") + (e.thought ? '<div class="think">内心：' + esc(e.thought) + '</div>' : "") + '</div></div>';
+    }
+  }
+  timelineEl.innerHTML = html;
+}
+function relColor(v) { return v <= -4 ? "neg" : v >= 4 ? "pos" : ""; }
+function renderStatus(f) {
+  let html = '<div class="cards">';
+  for (const v of f.villagers) {
+    const m = META[v.id];
+    const house = v.houseLevel === 0 ? "🏚️ 流浪" : v.houseLevel === 1 ? "🏠 木屋" : "🏰 石头堡垒";
+    html += '<div class="card ' + (followId === v.id ? "sel" : "") + '" data-id="' + v.id + '"><h4><span class="dot" style="background:' + m.color + '"></span>' + esc(m.name) + '</h4>'
+      + '<div class="bar" title="生命"><i style="width:' + v.hp + '%;background:#e74c3c"></i></div>'
+      + '<div class="bar" title="饥饿"><i style="width:' + v.hunger + '%;background:#e0a030"></i></div>'
+      + '<div class="meta">❤️' + v.hp + ' · 🍗' + v.hunger + ' · ' + house + '<br>🪵' + v.wood + ' 🪨' + v.stone + ' 🍞' + v.food + ' · ' + esc(v.mood) + '<br>' + (frameIdx === 0 ? "刚刚降临" : (ACTION_ICON[v.action] || "💤")) + (v.targetId && META[v.targetId] ? " → " + esc(META[v.targetId].short) : "") + '</div></div>';
+  }
+  html += '</div><div id="relations"><b>关系网</b>（行对列的好感：-10 死仇 … +10 盟友）<table><tr><th></th>' + IDS.map(i => '<th>' + esc(META[i].short) + '</th>').join("") + '</tr>';
+  for (const v of f.villagers) {
+    html += '<tr><th>' + esc(META[v.id].short) + '</th>' + IDS.map(o => o === v.id ? "<td>—</td>" : '<td class="' + relColor(v.relations[o] ?? 0) + '">' + (v.relations[o] ?? 0) + '</td>').join("") + '</tr>';
+  }
+  html += '</table><p class="hint">点居民卡片或 3D 小人，镜头会跟随他。</p></div>';
+  statusEl.innerHTML = html;
+  statusEl.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => setFollow(c.dataset.id)));
+}
+function setFollow(id) {
+  followId = followId === id ? null : id;
+  document.getElementById("followChip").style.display = followId ? "block" : "none";
+  renderStatus(frames[frameIdx]);
+}
+document.getElementById("followChip").onclick = () => { followId = null; document.getElementById("followChip").style.display = "none"; renderStatus(frames[frameIdx]); };
+
+function syncHouses(f, instant) {
+  for (const v of f.villagers) {
+    const h = houses[v.id];
+    if (v.houseLevel === h.level) continue;
+    if (h.group) world.remove(h.group);
+    h.level = v.houseLevel;
+    if (v.houseLevel > 0) {
+      h.group = makeHouse(v.houseLevel, META[v.id].color);
+      h.group.position.set(h.px - 0.5, 0.5, h.pz - 1.6);
+      world.add(h.group);
+      h.pop = instant ? 1 : 0;
+      h.group.scale.setScalar(instant ? 1 : 0.01);
+    } else h.group = null;
+  }
+}
+
+function applyFrame(i, instant = false) {
+  frameIdx = i;
+  const f = frames[i];
+  const prev = frames[Math.max(0, i - 1)];
+  badge.textContent = "第" + f.day + "天 · " + f.phaseName;
+  badge.classList.toggle("night", !!f.isNight);
+  for (const v of f.villagers) {
+    const o = villagers[v.id];
+    const pv = prev.villagers.find(p => p.id === v.id) || v;
+    o.from.set(pv.pos[0], 0, pv.pos[1]);
+    o.to.set(v.pos[0], 0, v.pos[1]);
+    if (instant || i === 0) o.cur.copy(o.to);
+    o.data = v;
+    o.tag.querySelector(".act").textContent = i === 0 ? "" : (ACTION_ICON[v.action] || "");
+    if (v.speech && i > 0) {
+      o.bubble.style.display = "block";
+      o.bubble.innerHTML = '<span class="who" style="color:' + o.meta.color + '">' + esc(o.meta.short) + '</span> ' + esc(v.speech);
+    } else o.bubble.style.display = "none";
+  }
+  syncHouses(f, instant || i === 0);
+  for (const m of mobPool) m.visible = false;
+  (f.mobs || []).forEach((mb, k) => {
+    if (!mobPool[k] || mobPool[k].userData.kind !== mb.kind) {
+      if (mobPool[k]) world.remove(mobPool[k]);
+      mobPool[k] = makeMob(mb.kind);
+    }
+    const mm = mobPool[k];
+    mm.visible = true;
+    mm.position.set(mb.pos[0], 0.5, mb.pos[1]);
+  });
+  const drama = f.events.filter(e => dramaClass(e.text));
+  const show = (drama.length ? drama : f.events).slice(0, 3);
+  ticker.innerHTML = show.map(e => '<div class="tick ' + dramaClass(e.text) + '">' + esc(e.text) + '</div>').join("");
+  renderTimeline(i);
+  renderStatus(f);
+}
+applyFrame(0, true);
+
+document.getElementById("playBtn").onclick = () => { playing = !playing; document.getElementById("playBtn").textContent = playing ? "⏸ 暂停" : "▶ 播放"; };
+document.querySelectorAll("[data-speed]").forEach(b => b.onclick = () => {
+  speed = Number(b.dataset.speed);
+  document.querySelectorAll("[data-speed]").forEach(x => x.classList.toggle("on", x === b));
+  playing = true; document.getElementById("playBtn").textContent = "⏸ 暂停";
+});
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "pane-" + t.dataset.pane));
+  document.getElementById("drawer").classList.remove("closed");
+  document.getElementById("toggleDrawer").textContent = "收起";
+});
+document.getElementById("toggleDrawer").onclick = () => {
+  const d = document.getElementById("drawer");
+  d.classList.toggle("closed");
+  document.getElementById("toggleDrawer").textContent = d.classList.contains("closed") ? "展开" : "收起";
+};
+document.getElementById("liveBtn").onclick = () => document.querySelector('.tab[data-pane="live"]').click();
+
+const ray = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downXY = null;
+renderer.domElement.addEventListener("pointerdown", e => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  ray.setFromCamera(pointer, camera);
+  const hits = ray.intersectObjects(IDS.map(id => villagers[id].g), true);
+  if (!hits.length) return;
+  let o = hits[0].object;
+  while (o && !IDS.some(id => villagers[id].g === o)) o = o.parent;
+  const id = IDS.find(id => villagers[id].g === o);
+  if (id) { followId = null; setFollow(id); }
+});
+
+const skyStops = {
+  morning: { sky: new THREE.Color("#8fc4ff"), sun: new THREE.Color("#fff4dc"), inten: 2.2, hemi: 0.95, night: 0 },
+  noon: { sky: new THREE.Color("#74b4ff"), sun: new THREE.Color("#ffffff"), inten: 2.5, hemi: 1.05, night: 0 },
+  dusk: { sky: new THREE.Color("#ef9456"), sun: new THREE.Color("#ffb070"), inten: 1.55, hemi: 0.72, night: 0.28 },
+  midnight: { sky: new THREE.Color("#070d22"), sun: new THREE.Color("#8fa6ff"), inten: 0.32, hemi: 0.26, night: 1 },
+  late_night: { sky: new THREE.Color("#040713"), sun: new THREE.Color("#7d93f0"), inten: 0.26, hemi: 0.2, night: 1 },
+  dawn: { sky: new THREE.Color("#f0b4c6"), sun: new THREE.Color("#ffd2c0"), inten: 1.35, hemi: 0.72, night: 0.32 },
+};
+const skyColor = new THREE.Color();
+scene.fog = new THREE.Fog(0x8fc4ff, 55, 145);
+
+const KEY_STORE = "voxel_live_openai_key";
+const keyInput = document.getElementById("keyInput");
+try { if (sessionStorage.getItem(KEY_STORE)) keyInput.placeholder = "已保存临时 Key（sessionStorage）"; } catch (e) {}
+document.getElementById("forgetKey").onclick = () => { try { sessionStorage.removeItem(KEY_STORE); } catch (e) {} keyInput.value = ""; keyInput.placeholder = "临时 Key（仅存 sessionStorage）"; document.getElementById("liveStatus").textContent = "已清除临时 Key。"; };
+const PERSONAS = sim.villagers.map(v => v.id + ": " + v.persona).join("\n");
+const SYSTEM = "你是一个方块沙盒小世界的居民大脑。世界里有6个性格鲜明的方块村民，他们完全自主地生活。你要同时扮演这6个村民，根据当前世界状态，为每个人决定这一回合真正符合其性格、处境和恩怨的行动。\n行动：chop 砍树+2~3木头；mine 挖石头+2~3石头；farm 种地+2~3食物；build 盖房（0到1需4木头，1到2需4石头）；eat 吃1食物；trade 与targetId交易；steal 偷targetId的资源；beg_shelter 仅夜里且自己没房时求有房的targetId收留；fight_mob 仅夜里打怪；rest 休息。\nspeech 为中文台词，thought 为内心。\n输出严格JSON：{\"decisions\":[{\"id\":\"ceo\",\"action\":\"chop\",\"targetId\":null,\"speech\":\"...\",\"thought\":\"...\"}]}，必须包含 ceo,tcm,caveman,cat,guard,conspiracy。";
+
+function nextPhase(f) {
+  const idx = PHASE_ORDER.findIndex(p => p[0] === f.phase);
+  const n = (idx + 1) % PHASE_ORDER.length;
+  return { day: n === 0 ? f.day + 1 : f.day, phase: PHASE_ORDER[n][0], phaseName: PHASE_ORDER[n][1], isNight: PHASE_ORDER[n][2] };
+}
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const SPOTS = { forest: [[3.5, 4.5], [5.5, 3.5], [4.5, 6.5], [2.5, 7.5], [6.5, 6.5], [3.5, 9.5]], quarry: [[19.5, 4.5], [21.5, 5.5], [18.5, 6.5], [20.5, 3.5], [21.5, 7.5], [18.5, 3.5]], farm: [[4.5, 18.5], [6.5, 19.5], [3.5, 20.5], [5.5, 21.5], [7.5, 17.5], [2.5, 18.5]] };
+const CN = { wood: "木头", stone: "石头", food: "食物" };
+function plotPos(id) { const [x, z] = M.plots[id]; return [x + 0.5, z + 2.5]; }
+
+function simulateLocal(prevFrame, decisions, np, disaster) {
+  const S = {};
+  for (const v of prevFrame.villagers) S[v.id] = JSON.parse(JSON.stringify(v));
+  const byId = {};
+  for (const d of decisions || []) if (d && IDS.includes(d.id)) byId[d.id] = d;
+  const events = [];
+  const night = np.isNight;
+  const mobs = [];
+  if (night) {
+    const spots = [[7.5, 11.5], [16.5, 12.5], [11.5, 3.5], [3.5, 13.5], [17.5, 15.5]];
+    const n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) { const slime = Math.random() < 0.5; mobs.push({ id: "mob" + i, kind: slime ? "slime" : "zombie", name: slime ? "绿史莱姆" : "方块僵尸", pos: spots[i], hp: 20 }); }
+    events.push({ actor: null, action: "spawn", target: null, text: "🌙夜幕降临，" + n + "只怪物在岛上出没：" + mobs.map(m => m.name).join("、"), speech: "", thought: "" });
+  }
+  if (disaster) events.push({ actor: null, action: "disaster", target: null, text: "🛸上帝空投：" + disaster, speech: "", thought: "" });
+  const rel = (a, b, d) => { S[a].relations[b] = clamp((S[a].relations[b] || 0) + d, -10, 10); };
+  for (const id of IDS) { S[id].sheltered = !night || S[id].houseLevel >= 1; S[id].shelteredBy = null; }
+  const order = [...IDS].sort(() => Math.random() - 0.5);
+  for (const id of order) {
+    const s = S[id];
+    const d = byId[id] || {};
+    const act = ["chop","mine","farm","build","eat","trade","steal","beg_shelter","fight_mob","rest"].includes(d.action) ? d.action : "rest";
+    const tgt = IDS.includes(d.targetId) && d.targetId !== id ? d.targetId : null;
+    s.action = act; s.targetId = tgt; s.speech = String(d.speech || "").slice(0, 60); s.thought = String(d.thought || "").slice(0, 50);
+    const nm = META[id].short, tn = tgt ? META[tgt].short : "";
+    let ev = "";
+    const spot = z => SPOTS[z][IDS.indexOf(id) % SPOTS[z].length];
+    if (act === "chop") { const g = 2 + Math.floor(Math.random() * 2); s.wood += g; s.pos = spot("forest"); ev = nm + "去森林砍树，获得" + g + "木头"; }
+    else if (act === "mine") { const g = 2 + Math.floor(Math.random() * 2); s.stone += g; s.pos = spot("quarry"); ev = nm + "去矿区挖石头，获得" + g + "石头"; }
+    else if (act === "farm") { const g = 2 + Math.floor(Math.random() * 2); s.food += g; s.pos = spot("farm"); ev = nm + "去农田耕作，收获" + g + "食物"; }
+    else if (act === "build") {
+      s.pos = plotPos(id);
+      if (s.houseLevel === 0 && s.wood >= 4) { s.wood -= 4; s.houseLevel = 1; ev = "🏠" + nm + "花4木头盖起了一座木屋！"; }
+      else if (s.houseLevel === 1 && s.stone >= 4) { s.stone -= 4; s.houseLevel = 2; ev = "🏰" + nm + "花4石头把木屋升级成了石头堡垒！"; }
+      else if (s.houseLevel >= 2) ev = nm + "的堡垒已经是顶级，巡视了一圈";
+      else ev = nm + "想盖房，但材料不够，只能干瞪眼";
+      if (night && s.houseLevel >= 1) s.sheltered = true;
+    } else if (act === "eat") {
+      if (s.food >= 1) { s.food--; s.hunger = clamp(s.hunger + 35, 0, 100); s.hp = clamp(s.hp + 10, 0, 100); ev = nm + "吃掉1份食物，饱餐一顿"; }
+      else ev = nm + "想吃东西，却发现背包里没有食物";
+    } else if (act === "trade" && tgt) {
+      const t = S[tgt]; s.pos = plotPos(tgt);
+      if ((t.relations[id] || 0) <= -6) { ev = "🤝" + nm + "想和" + tn + "交易，被记仇的" + tn + "一口回绝"; rel(id, tgt, -1); }
+      else {
+        const res = ["wood", "stone", "food"];
+        const give = res.reduce((a, b) => s[b] > s[a] ? b : a, "wood");
+        const opts = res.filter(r => r !== give && t[r] >= 1);
+        if (s[give] >= 1 && opts.length) { const want = opts.reduce((a, b) => t[b] > t[a] ? b : a, opts[0]); s[give]--; t[give]++; t[want]--; s[want]++; rel(id, tgt, 2); rel(tgt, id, 2); ev = "🤝" + nm + "用1" + CN[give] + "和" + tn + "换了1" + CN[want] + "，关系升温"; }
+        else ev = nm + "想和" + tn + "交易，但双方没有可交换的东西";
+      }
+    } else if (act === "steal" && tgt) {
+      const t = S[tgt]; s.pos = plotPos(tgt);
+      const loot = ["wood", "stone", "food"].reduce((a, b) => t[b] > t[a] ? b : a, "wood");
+      if (t[loot] <= 0) { rel(tgt, id, -4); ev = "😈" + nm + "想偷" + tn + "，却发现对方穷得叮当响，还被当场发现！"; }
+      else { const amt = Math.min(2, t[loot]); t[loot] -= amt; s[loot] += amt; rel(tgt, id, -4); rel(id, tgt, -1); if (Math.random() < 0.35) { s.hp = clamp(s.hp - 5, 0, 100); ev = "😈" + nm + "偷走了" + tn + "的" + amt + CN[loot] + "，被当场抓住挨了一顿揍！"; } else ev = "😈" + nm + "悄悄顺走了" + tn + "的" + amt + CN[loot] + "，" + tn + "发现失窃后咬牙切齿"; }
+    } else if (act === "beg_shelter") {
+      if (!night) ev = nm + "大白天就想去别人家借宿，被当成怪人";
+      else if (s.houseLevel >= 1) { s.pos = plotPos(id); ev = nm + "自己有房子，却跑去问别人能不能收留"; }
+      else if (tgt) {
+        const t = S[tgt]; s.pos = plotPos(tgt);
+        if (t.houseLevel < 1) ev = "🚪" + nm + "向同样没房的" + tn + "求收留，对方也在露宿";
+        else if ((t.relations[id] || 0) >= -2) { s.sheltered = true; s.shelteredBy = tgt; rel(id, tgt, 2); rel(tgt, id, 1); ev = "🚪" + nm + "夜里敲开" + tn + "的家门，被收留过夜，感激不已"; }
+        else { rel(id, tgt, -2); ev = "🚪" + nm + "夜里求" + tn + "收留，被砰地关在门外！"; }
+      } else ev = nm + "在夜里挨家敲门，却没人应";
+    } else if (act === "fight_mob") {
+      if (!night || !mobs.length) ev = nm + "挥舞家伙巡逻了一圈，没有怪物";
+      else { const m = mobs[Math.floor(Math.random() * mobs.length)]; s.pos = [m.pos[0] + 0.8, m.pos[1] + 0.8]; if (Math.random() < 0.8) { const loot = ["food", "stone", "wood"][Math.floor(Math.random() * 3)]; s[loot]++; ev = "⚔️" + nm + "英勇击退了" + m.name + "，缴获1" + CN[loot] + "！"; } else { const dmg = 8 + Math.floor(Math.random() * 8); s.hp = clamp(s.hp - dmg, 0, 100); ev = "⚔️" + nm + "与" + m.name + "缠斗落了下风，受伤掉了" + dmg + "生命"; } }
+    } else { if (s.houseLevel >= 1) s.pos = plotPos(id); s.hp = clamp(s.hp + 3, 0, 100); ev = nm + "找地方歇了口气"; }
+    s.result = ev;
+    events.push({ actor: id, action: act, target: tgt, text: ev, speech: s.speech, thought: s.thought });
+  }
+  for (const id of IDS) {
+    const s = S[id];
+    s.hunger = clamp(s.hunger - 8, 0, 100);
+    if (s.hunger === 0) { s.hp = clamp(s.hp - 6, 0, 100); events.push({ actor: id, action: "starve", target: null, text: "🍖" + META[id].short + "饿得头晕眼花，生命-6", speech: "", thought: "" }); }
+    if (night && mobs.length && !s.sheltered && s.action !== "fight_mob" && Math.random() < 0.6) { const m = mobs[Math.floor(Math.random() * mobs.length)]; const dmg = 6 + Math.floor(Math.random() * 8); s.hp = clamp(s.hp - dmg, 0, 100); events.push({ actor: id, action: "mob_attack", target: null, text: "🧟夜里" + META[id].short + "无家可归露宿野外，被" + m.name + "袭击，生命-" + dmg + "！", speech: "", thought: "" }); }
+  }
+  return { turn: prevFrame.turn + 1, day: np.day, phase: np.phase, phaseName: np.phaseName, isNight: night, mobs, villagers: IDS.map(i => S[i]), events, highlights: events.filter(e => dramaClass(e.text)).map(e => e.text).slice(0, 5), live: true };
+}
+
+document.getElementById("nextTurnBtn").onclick = async () => {
+  const status = document.getElementById("liveStatus");
+  let key = keyInput.value.trim();
+  try { if (key) sessionStorage.setItem(KEY_STORE, key); else key = sessionStorage.getItem(KEY_STORE) || ""; } catch (e) {}
+  if (!key) { status.textContent = "请先粘贴临时 OpenAI API Key（只存 sessionStorage）。"; return; }
+  keyInput.value = "";
+  const prev = frames[frames.length - 1];
+  const np = nextPhase(prev);
+  const disaster = document.getElementById("disaster").value;
+  const lines = prev.villagers.map(s => s.id + "(" + META[s.id].short + ") 生命" + s.hp + " 饥饿" + s.hunger + " 木" + s.wood + " 石" + s.stone + " 粮" + s.food + " 房" + s.houseLevel + "级 心情" + s.mood);
+  const recent = frames.slice(-2).flatMap(f => f.events.map(e => e.text)).slice(-8);
+  const user = "现在是 第" + np.day + "天 · " + np.phaseName + "（" + (np.isNight ? "夜晚" : "白天") + "）。" + (disaster ? "突发事件：" + disaster + "。" : "") + "\n居民状态：\n" + lines.join("\n") + "\n最近事件：\n" + recent.join("\n") + "\n人设：\n" + PERSONAS + "\n请给出6个居民本回合的自主决定。";
+  status.textContent = "正在呼叫 gpt-6-luna …";
+  try {
+    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({ model: "gpt-6-luna", response_format: { type: "json_object" }, max_completion_tokens: 2200, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }] })
+    });
+    if (!resp.ok) { status.textContent = "调用失败：HTTP " + resp.status; return; }
+    const data = await resp.json();
+    const parsed = JSON.parse(data.choices[0].message.content);
+    const nf = simulateLocal(prev, parsed.decisions, np, disaster);
+    frames.push(nf);
+    applyFrame(frames.length - 2);
+    frameT = 0;
+    playing = true;
+    status.textContent = "gpt-6-luna 已推演：第" + np.day + "天 · " + np.phaseName + "。正在播放。";
+  } catch (err) {
+    status.textContent = "调用失败：" + (err && err.message ? err.message : err) + "。若是浏览器跨域限制，仍可观看已记录的三天。";
+  }
+};
+
+const clock = new THREE.Clock();
+const tmpV = new THREE.Vector3();
+function project(pos, el, yOff) {
+  tmpV.set(pos.x, pos.y + yOff, pos.z);
+  tmpV.project(camera);
+  el.style.left = ((tmpV.x * 0.5 + 0.5) * window.innerWidth) + "px";
+  el.style.top = ((-tmpV.y * 0.5 + 0.5) * window.innerHeight) + "px";
+  el.style.visibility = tmpV.z > 1 ? "hidden" : "visible";
+}
+function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (playing) {
+    frameT += dt * speed / FRAME_SEC;
+    if (frameT >= 1) {
+      if (frameIdx < frames.length - 1) { frameT = 0; applyFrame(frameIdx + 1); }
+      else frameT = 1;
+    }
+  }
+  const f = frames[frameIdx];
+  const moveT = ease(clamp(frameT / 0.42, 0, 1));
+  const time = clock.elapsedTime;
+  for (const id of IDS) {
+    const o = villagers[id];
+    const before = o.cur.clone();
+    o.cur.lerpVectors(o.from, o.to, moveT);
+    const moving = before.distanceTo(o.cur) > 0.0015;
+    o.g.position.set(o.cur.x, 0.5, o.cur.z);
+    if (moving) {
+      o.g.rotation.y = Math.atan2(o.to.x - o.from.x, o.to.z - o.from.z);
+      const sw = Math.sin(time * 11 + o.phase) * 0.75;
+      o.arms[0].rotation.x = sw; o.arms[1].rotation.x = -sw;
+      o.legs[0].rotation.x = -sw; o.legs[1].rotation.x = sw;
+      o.g.position.y += Math.abs(Math.sin(time * 10 + o.phase)) * 0.05;
+    } else {
+      const act = o.data ? o.data.action : "rest";
+      if (act === "chop" || act === "mine" || act === "fight_mob" || act === "build") o.arms[1].rotation.x = -1.1 + Math.sin(time * 9 + o.phase) * 0.85;
+      else o.arms[1].rotation.x *= 0.85;
+      o.arms[0].rotation.x *= 0.85;
+      o.legs[0].rotation.x *= 0.85; o.legs[1].rotation.x *= 0.85;
+      o.g.position.y += Math.sin(time * 2 + o.phase) * 0.02;
+      if (act === "steal") o.g.position.y -= 0.1;
+    }
+    project(o.g.position, o.tag, 2.05);
+    project(o.g.position, o.bubble, 2.85);
+  }
+  for (const id of IDS) {
+    const h = houses[id];
+    if (h.group && h.pop < 1) {
+      h.pop = Math.min(1, h.pop + dt * 1.8);
+      const p = h.pop;
+      const s = p < 0.7 ? (p / 0.7) * 1.18 : 1.18 - ((p - 0.7) / 0.3) * 0.18;
+      h.group.scale.setScalar(Math.max(0.01, s));
+    }
+  }
+  mobPool.forEach((m, k) => {
+    if (!m.visible) return;
+    m.position.y = 0.5 + Math.abs(Math.sin(time * 3 + k)) * (m.userData.kind === "slime" ? 0.32 : 0.04);
+    m.rotation.y = Math.sin(time * 0.7 + k) * 0.6;
+  });
+
+  const cur = skyStops[f.phase] || skyStops.noon;
+  const prevF = frames[Math.max(0, frameIdx - 1)];
+  const prevStop = skyStops[prevF.phase] || cur;
+  const blend = ease(clamp(frameT / 0.28, 0, 1));
+  skyColor.copy(prevStop.sky).lerp(cur.sky, blend);
+  scene.background = skyColor;
+  scene.fog.color.copy(skyColor);
+  sun.color.copy(prevStop.sun).lerp(cur.sun, blend);
+  sun.intensity = THREE.MathUtils.lerp(prevStop.inten, cur.inten, blend);
+  hemi.intensity = THREE.MathUtils.lerp(prevStop.hemi, cur.hemi, blend);
+  const nightFactor = THREE.MathUtils.lerp(prevStop.night, cur.night, blend);
+  if (stars) stars.material.opacity = nightFactor;
+  const flick = 0.85 + Math.sin(time * 13) * 0.08 + Math.sin(time * 27) * 0.05;
+  torchLights.forEach(l => { l.intensity = nightFactor * 7 * flick; });
+  glowMats.forEach(m => { m.emissiveIntensity = 0.15 + nightFactor * 1.5; });
+
+  if (followId) {
+    const o = villagers[followId];
+    controls.target.lerp(new THREE.Vector3(o.g.position.x, 1.2, o.g.position.z), 0.08);
+  }
+  controls.update();
+  document.getElementById("progress").style.width = (((frameIdx + frameT) / Math.max(1, frames.length - 1)) * 100) + "%";
+  renderer.render(scene, camera);
+}
+animate();
+document.getElementById("loading").style.display = "none";
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+window.__voxel = { frames, seek(i) { frameT = 0.8; applyFrame(i, true); playing = false; }, get idx() { return frameIdx; }, errors: [] };
+window.addEventListener("error", e => window.__voxel.errors.push(String(e.message)));
+</script>
+</body>
+</html>
