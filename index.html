@@ -2,887 +2,978 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>AI 方块小世界 · 6-Luna 自治沙盒</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>AI 方块原世界 · 造物主下凡</title>
 <style>
-  :root { --panel: rgba(16, 20, 28, 0.84); --line: rgba(255,255,255,0.14); --gold: #ffd166; --ink: #f4f1e8; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1020; color: var(--ink);
-    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; width: 100vw; height: 100dvh; overflow: hidden; background: #0b1020; color: #fff;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
   #app { position: fixed; inset: 0; }
   canvas { display: block; }
-  #topbar { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 8px; align-items: center;
-    padding: calc(8px + env(safe-area-inset-top)) 10px 8px; pointer-events: none; z-index: 5; flex-wrap: wrap; }
-  #topbar > * { pointer-events: auto; }
-  .chip { background: var(--panel); border: 2px solid #000; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.12);
-    padding: 6px 10px; font-weight: 700; font-size: 14px; backdrop-filter: blur(6px); }
-  #badge { font-size: 16px; letter-spacing: 1px; }
-  #badge.night { color: #9fc2ff; }
-  .btn { background: #3a3f4b; color: #fff; border: 2px solid #000; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.18);
-    padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .btn:active { transform: translateY(1px); }
-  .btn.on { background: #5a8f2a; }
-  .btn.gold { background: #b8860b; }
-  #powered { margin-left: auto; font-size: 12px; color: #c9f7c0; }
-  #progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--gold); z-index: 6; width: 0; }
-  #ticker { position: fixed; left: 10px; right: 10px; top: 58px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-  .tick { background: rgba(0,0,0,0.62); border-left: 4px solid #8bc34a; padding: 4px 8px; font-size: 13px; max-width: min(560px, 92vw); }
-  .tick.drama { border-left-color: #ff5252; background: rgba(60, 8, 8, 0.72); }
-  .tick.build { border-left-color: #ffd166; }
-  #drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; background: var(--panel); border-top: 3px solid #000;
-    backdrop-filter: blur(8px); transition: transform .25s ease; height: 46vh; display: flex; flex-direction: column; }
-  #drawer.closed { transform: translateY(calc(100% - 44px)); }
-  #drawerHead { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-  .tab { background: transparent; color: #ddd; border: 2px solid transparent; padding: 5px 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
-  .tab.on { border-color: #000; background: #5a8f2a; color: #fff; }
-  #toggleDrawer { margin-left: auto; }
-  #drawerBody { overflow: auto; padding: 8px 10px 16px; -webkit-overflow-scrolling: touch; }
-  .pane { display: none; }
-  .pane.on { display: block; }
-  .ev { display: grid; grid-template-columns: 78px 1fr; gap: 8px; padding: 6px 4px; border-bottom: 1px dashed rgba(255,255,255,0.08); font-size: 13px; }
-  .ev .when { color: #aab; font-size: 12px; }
-  .ev .say { color: #ffe7a3; margin-top: 2px; }
-  .ev .think { color: #9ad; font-size: 12px; }
-  .ev.drama { background: rgba(255, 82, 82, 0.12); }
-  .ev.build { background: rgba(255, 209, 102, 0.12); }
-  .ev.now { box-shadow: inset 3px 0 0 var(--gold); }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-  .card { border: 2px solid #000; background: rgba(255,255,255,0.05); padding: 8px; cursor: pointer; }
-  .card.sel { outline: 3px solid var(--gold); }
-  .card h4 { margin: 0 0 4px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
-  .dot { width: 12px; height: 12px; border: 2px solid #000; display: inline-block; }
-  .bar { height: 8px; background: #222; border: 1px solid #000; margin: 3px 0; position: relative; }
-  .bar > i { display: block; height: 100%; }
-  .meta { font-size: 12px; color: #ddd; line-height: 1.5; }
-  #relations { margin-top: 10px; font-size: 12px; overflow-x: auto; }
-  table { border-collapse: collapse; }
-  td, th { border: 1px solid rgba(255,255,255,0.15); padding: 3px 6px; text-align: center; min-width: 34px; }
-  .neg { color: #ff8a80; font-weight: 700; }
-  .pos { color: #b9f6ca; }
-  .bubble { position: absolute; transform: translate(-50%, -100%); background: #fffdf5; color: #1b1b1b; border: 2px solid #111;
-    padding: 3px 6px; font-size: 12px; line-height: 1.3; max-width: 168px; pointer-events: none; box-shadow: 2px 2px 0 rgba(0,0,0,0.45); z-index: 3; }
-  .bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -5px; border: 5px solid transparent; border-top-color: #111; }
-  .bubble .who { font-weight: 800; font-size: 11px; }
-  .nametag { position: absolute; transform: translate(-50%, -100%); font-size: 12px; font-weight: 800; color: #fff;
-    text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000; pointer-events: none; white-space: nowrap; z-index: 2; text-align: center; }
-  .nametag .act { display: block; font-size: 11px; color: #ffe082; }
   #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
-  #liveBox label { display: block; margin: 6px 0 4px; font-size: 13px; }
-  #liveBox input, #liveBox select { width: 100%; padding: 8px; background: #11151d; color: #fff; border: 2px solid #000; font-size: 14px; }
-  #liveBox .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  #liveStatus { font-size: 12px; color: #cde; margin-top: 8px; white-space: pre-wrap; }
-  .hint { font-size: 12px; color: #aab; line-height: 1.5; }
-  #followChip { position: fixed; right: 10px; bottom: calc(46vh + 10px); z-index: 6; display: none; }
-  #loading { position: fixed; inset: 0; display: grid; place-items: center; background: #0b1020; z-index: 20; font-size: 18px; }
-  @media (min-width: 900px) {
-    #drawer { left: auto; width: 420px; top: 0; height: auto; border-top: none; border-left: 3px solid #000; }
-    #drawer.closed { transform: translateX(100%); }
-    #ticker { right: 440px; }
-    #followChip { right: 440px; bottom: 16px; }
-    #topbar { right: 420px; }
-  }
-  @media (max-width: 520px) {
-    #powered { font-size: 11px; }
-    .chip, .btn { font-size: 12px; padding: 5px 7px; }
-  }
+  .lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); text-align: center; white-space: nowrap; will-change: transform; }
+  .plate { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.25); text-shadow: 0 1px 2px #000; }
+  .bubble { display: none; max-width: 170px; white-space: normal; margin: 0 auto 3px; padding: 4px 7px; border-radius: 9px; font-size: 11px; line-height: 1.3;
+    background: rgba(255,255,255,.94); color: #1b1b1b; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .bubble.on { display: block; }
+  #hud { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 6px; right: 6px; z-index: 10; display: flex; flex-direction: column; gap: 5px; }
+  .row { display: flex; gap: 5px; align-items: center; flex-wrap: nowrap; }
+  .pill, .hb { background: rgba(10,14,28,.72); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .pill { display: flex; align-items: center; gap: 4px; padding: 3px 5px; font-size: 12px; flex: 1; min-width: 0; }
+  .pill input { width: 62px; min-width: 40px; background: rgba(255,255,255,.1); color: #fff; border: 0; border-radius: 6px; padding: 3px 4px; font-size: 12px; }
+  button { font-family: inherit; color: #fff; border: 0; cursor: pointer; }
+  .mini { background: rgba(255,255,255,.16); border-radius: 7px; padding: 4px 6px; font-size: 12px; white-space: nowrap; }
+  .hb { padding: 5px 7px; font-size: 12px; white-space: nowrap; }
+  #stats { font-size: 11px; line-height: 1.35; flex: 1; white-space: nowrap; overflow: hidden; }
+  #joy { position: fixed; left: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(255,255,255,.10); border: 2px solid rgba(255,255,255,.28); z-index: 9; }
+  #knob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.55); border: 2px solid rgba(255,255,255,.8); }
+  #acts { position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); width: 168px; height: 168px; z-index: 9; }
+  .act { position: absolute; width: 64px; height: 64px; border-radius: 14px; font-size: 12px; font-weight: 700; line-height: 1.15;
+    background: linear-gradient(#6b6f78, #3d4048); border: 2px solid #1c1e24; box-shadow: inset 0 2px 0 rgba(255,255,255,.25), 0 3px 0 #15171c; text-shadow: 0 1px 2px #000; }
+  .act:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,.2); }
+  .act small { display: block; font-size: 10px; font-weight: 500; opacity: .9; }
+  #aAtk { right: 0; top: 52px; background: linear-gradient(#c94a3c, #7e241c); }
+  #aBlk { left: 52px; top: 0; background: linear-gradient(#8a6a3e, #5a3f20); }
+  #aTalk { left: 52px; bottom: 0; background: linear-gradient(#3f7fd6, #234a86); }
+  #aGod { left: 0; top: 52px; background: linear-gradient(#d9a62e, #8a6410); }
+  #mode { position: absolute; left: 52px; top: 70px; width: 64px; text-align: center; font-size: 10px; opacity: .85; pointer-events: none; }
+  #chatbar { position: fixed; left: 8px; right: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 200px); z-index: 12; display: none; gap: 6px; }
+  #chatbar.on { display: flex; }
+  #chatbar input { flex: 1; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(10,14,28,.9); color: #fff; padding: 9px; font-size: 14px; min-width: 0; }
+  #chatbar button { border-radius: 10px; padding: 0 12px; background: #3f7fd6; font-weight: 700; }
+  .pop { position: fixed; z-index: 20; background: rgba(12,16,32,.95); border: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 10px; display: none; }
+  .pop.on { display: block; }
+  #godpop { right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 196px); width: 190px; }
+  #godpop button { display: block; width: 100%; margin: 4px 0; padding: 9px; border-radius: 9px; background: rgba(255,255,255,.12); font-size: 14px; text-align: left; }
+  #modal { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, 92vw); }
+  #modal input { width: 100%; margin: 8px 0; padding: 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; font-size: 14px; }
+  #modal .btns { display: flex; gap: 6px; }
+  #modal .btns button { flex: 1; padding: 8px; border-radius: 8px; background: rgba(255,255,255,.15); }
+  #drawer { position: fixed; left: 0; right: 0; bottom: 0; height: 62dvh; z-index: 18; background: rgba(8,11,24,.96); border-top: 1px solid rgba(255,255,255,.2);
+    border-radius: 16px 16px 0 0; transform: translateY(105%); transition: transform .25s; display: flex; flex-direction: column; }
+  #drawer.on { transform: translateY(0); }
+  #drawer header { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; font-weight: 700; }
+  #log { overflow-y: auto; padding: 0 12px 16px; font-size: 12.5px; line-height: 1.5; touch-action: pan-y; }
+  #log div { padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,.1); }
+  #log .t { color: #8fd3ff; margin-right: 4px; }
+  #toast { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 30; background: rgba(0,0,0,.75); padding: 6px 12px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 86vw; text-align: center; }
+  #toast.on { opacity: 1; }
+  #loading { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: #0b1020; font-size: 16px; }
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
+  #hint { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 4px); transform: translateX(-50%); font-size: 10px; opacity: .6; z-index: 8; white-space: nowrap; }
 </style>
 </head>
 <body>
-<div id="loading">正在生成方块小岛…</div>
 <div id="app"></div>
 <div id="labels"></div>
-<div id="progress"></div>
-<div id="topbar">
-  <div class="chip" id="badge">第1天 · 清晨</div>
-  <button class="btn" id="playBtn">⏸ 暂停</button>
-  <button class="btn on" data-speed="1">1x</button>
-  <button class="btn" data-speed="2">2x</button>
-  <button class="btn" data-speed="4">4x</button>
-  <button class="btn gold" id="liveBtn">上帝继续演进</button>
-  <div class="chip" id="powered">Powered by gpt-6-luna</div>
+<div id="flash"></div>
+<div id="loading">🌱 正在按种子生成 64×64 方块原世界…</div>
+
+<div id="hud">
+  <div class="row">
+    <div class="pill">🌱 种子: <input id="seedInput" inputmode="numeric" /><button class="mini" id="randSeed">🎲 换种子</button></div>
+    <button class="hb" id="logBtn">📜 日志</button>
+    <button class="hb" id="apiBtn">🔑 API</button>
+    <button class="hb" id="fsBtn">⛶ 全屏</button>
+  </div>
+  <div class="row">
+    <div class="pill" id="stats"></div>
+  </div>
 </div>
-<div id="ticker"></div>
-<button class="btn" id="followChip">取消跟随</button>
+
+<div id="joy"><div id="knob"></div></div>
+<div id="acts">
+  <button class="act" id="aBlk">🧱<small id="blkLbl">挖方块</small></button>
+  <button class="act" id="aGod">⚡<small>上帝技</small></button>
+  <button class="act" id="aAtk">⚔️<small>挥剑攻击</small></button>
+  <button class="act" id="aTalk">💬<small>搭话</small></button>
+  <div id="mode"></div>
+</div>
+<div id="hint">左下拖动摇杆/WASD 移动 · 上半屏右侧拖动转视角 · 点 🧱 切换挖/放</div>
+
+<div id="chatbar"><input id="chatInput" placeholder="对最近的居民说点什么…" maxlength="80" /><button id="chatSend">发送</button><button id="chatClose" style="background:#444">✕</button></div>
+
+<div class="pop" id="godpop">
+  <button data-g="bread">🍞 赐面包</button>
+  <button data-g="mob">🧟 招野怪</button>
+  <button data-g="lightning">🌩️ 劈雷</button>
+  <button data-g="daynight">🌗 切换昼夜</button>
+</div>
+
+<div class="pop" id="modal">
+  <b>🔑 gpt-6-luna 临时 Key</b>
+  <div style="font-size:12px;opacity:.8;margin-top:4px">只保存在当前浏览器 sessionStorage，关闭标签页即清除；不会写入任何文件。</div>
+  <input id="keyInput" type="password" autocomplete="off" placeholder="粘贴临时 Key" />
+  <div class="btns"><button id="keySave">保存</button><button id="keyClear">清除</button><button id="keyClose">关闭</button></div>
+  <div id="keyState" style="font-size:12px;margin-top:6px"></div>
+</div>
+
 <div id="drawer">
-  <div id="drawerHead">
-    <button class="tab on" data-pane="timeline">📜 实况解说</button>
-    <button class="tab" data-pane="status">👥 居民 &amp; 关系</button>
-    <button class="tab" data-pane="live">🛸 上帝模式</button>
-    <button class="btn" id="toggleDrawer">收起</button>
-  </div>
-  <div id="drawerBody">
-    <div class="pane on" id="pane-timeline"></div>
-    <div class="pane" id="pane-status"></div>
-    <div class="pane" id="pane-live">
-      <div id="liveBox">
-        <p class="hint">已记录的 3 天 18 回合全部由 <b>gpt-6-luna</b> 自主决策，没有任何预设剧本。想继续看下去，可以临时粘贴一个 OpenAI Key（只保存在本机浏览器的 sessionStorage，关闭标签页即清除，绝不会写进网页代码）。</p>
-        <label for="keyInput">临时 OpenAI API Key</label>
-        <input id="keyInput" type="password" autocomplete="off" placeholder="临时 Key（仅存 sessionStorage）" />
-        <label for="disaster">空投事件（可选）</label>
-        <select id="disaster">
-          <option value="">不空投，让他们自己过日子</option>
-          <option value="陨石砸中矿区，矿区冒烟，石头变得稀缺">☄️ 陨石砸中矿区</option>
-          <option value="广场池塘里的锦鲤集体举牌要求涨工资">🐟 锦鲤举牌罢工</option>
-          <option value="全岛突然停电，火把全部熄灭">🕯️ 全岛停电</option>
-          <option value="天上掉下一个装满食物的宝箱">🎁 天降食物宝箱</option>
-          <option value="一只巨大的外星飞碟悬停在村庄上空">🛸 外星飞碟降临</option>
-        </select>
-        <div class="row">
-          <button class="btn gold" id="nextTurnBtn">继续推演下一回合</button>
-          <button class="btn" id="forgetKey">清除临时 Key</button>
-        </div>
-        <div id="liveStatus"></div>
-      </div>
-    </div>
-  </div>
+  <header><span>📜 源头观测日志</span><button class="mini" id="logClose">收起</button></header>
+  <div id="log"></div>
 </div>
+<div id="toast"></div>
+
 <script type="importmap">
-{ "imports": {
-  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-} }
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
 <script type="module">
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-const ACTION_ICON = {
-  chop: "🪓砍树", mine: "⛏️挖矿", farm: "🌾种田", build: "🏠盖房", eat: "🍖吃饭",
-  trade: "🤝交易", steal: "😈偷窃", beg_shelter: "🚪蹭房", fight_mob: "⚔️打怪", rest: "💤休息"
-};
-const PHASE_ORDER = [
-  ["morning", "清晨", false], ["noon", "正午", false], ["dusk", "黄昏", false],
-  ["midnight", "深夜", true], ["late_night", "后半夜", true], ["dawn", "黎明", false]
-];
-
-const sim = await fetch("sim_log.json", { cache: "no-store" }).then(r => r.json());
-const frames = sim.frames;
-const META = Object.fromEntries(sim.villagers.map(v => [v.id, v]));
-const IDS = sim.villagers.map(v => v.id);
-
-function mulberry(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function pxTex(draw, seed = 1) {
-  const c = document.createElement("canvas"); c.width = 16; c.height = 16;
-  const g = c.getContext("2d");
-  draw(g, mulberry(seed));
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.generateMipmaps = false;
-  return t;
+/* ---------------- seed & noise ---------------- */
+function hashSeed(s) { s = String(s); let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function makeNoise(seed) {
+  const rnd = mulberry32(seed);
+  const p = new Uint8Array(512); const perm = [...Array(256).keys()];
+  for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+  for (let i = 0; i < 512; i++) p[i] = perm[i & 255];
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const grad = (h, x, y) => { switch (h & 3) { case 0: return x + y; case 1: return -x + y; case 2: return x - y; default: return -x - y; } };
+  return function (x, y) {
+    const X = Math.floor(x) & 255, Y = Math.floor(y) & 255; x -= Math.floor(x); y -= Math.floor(y);
+    const u = fade(x), v = fade(y);
+    const aa = p[p[X] + Y], ab = p[p[X] + Y + 1], ba = p[p[X + 1] + Y], bb = p[p[X + 1] + Y + 1];
+    const l1 = grad(aa, x, y) + u * (grad(ba, x - 1, y) - grad(aa, x, y));
+    const l2 = grad(ab, x, y - 1) + u * (grad(bb, x - 1, y - 1) - grad(ab, x, y - 1));
+    return (l1 + v * (l2 - l1)) * 0.7;
+  };
 }
-function noiseFill(g, rnd, base, variants, n = 46) {
-  g.fillStyle = base; g.fillRect(0, 0, 16, 16);
-  for (let i = 0; i < n; i++) { g.fillStyle = variants[Math.floor(rnd() * variants.length)]; g.fillRect(Math.floor(rnd() * 16), Math.floor(rnd() * 16), 1, 1); }
+
+const N = 64, HALF = N / 2, WATER = 2;
+let SEED = "";
+let height = new Int8Array(N * N);       // top solid block y (0..10)
+let topType = new Uint8Array(N * N);     // material of surface
+let trees = [];                          // {x,z,base,h,kind}
+let treeAt = new Map();
+let extras = [];                         // placed/hut blocks {x,y,z,t}
+let extraAt = new Map();
+const key3 = (x, y, z) => x + "," + y + "," + z;
+const idx = (x, z) => z * N + x;
+const inMap = (x, z) => x >= 0 && z >= 0 && x < N && z < N;
+
+const T = { GRASS: 0, SAND: 1, DIRT: 2, STONE: 3, GOLD: 4, DIAMOND: 5, OAK: 6, BIRCH: 7, LEAF: 8, BLEAF: 9, PLANK: 10, WATER: 11, COBBLE: 12 };
+
+function genWorld(seedStr) {
+  SEED = seedStr;
+  const seed = hashSeed(seedStr);
+  const n1 = makeNoise(seed), n2 = makeNoise(seed ^ 0x9e3779b9), n3 = makeNoise(seed ^ 0x51f15e);
+  const rnd = mulberry32(seed ^ 0xabcdef);
+  trees = []; treeAt = new Map(); extras = []; extraAt = new Map();
+  const riverPhase = rnd() * 6.28, riverAmp = 8 + rnd() * 8, riverFreq = 0.06 + rnd() * 0.05;
+  for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+    const nx = x / N, nz = z / N;
+    let e = n1(nx * 3.2, nz * 3.2) * 0.6 + n2(nx * 7, nz * 7) * 0.3 + n3(nx * 15, nz * 15) * 0.1;
+    e = (e + 0.75) / 1.5;
+    let h = Math.round(e * 11 - 0.5);
+    // river
+    const rx = HALF + Math.sin(z * riverFreq + riverPhase) * riverAmp + (rnd() * 0);
+    const dRiver = Math.abs(x - rx);
+    if (dRiver < 2.2) h = Math.min(h, dRiver < 1.3 ? 1 : 2);
+    // lake blobs
+    const lk = n3(nx * 2.2 + 40, nz * 2.2 + 40);
+    if (lk > 0.42) h = Math.min(h, 1);
+    // edge falloff to ocean
+    const edge = Math.min(x, z, N - 1 - x, N - 1 - z);
+    if (edge < 4) h = Math.min(h, edge - 1);
+    // village clearing
+    const dv = Math.hypot(x - HALF + 0.5, z - HALF + 0.5);
+    if (dv < 9) h = 4; else if (dv < 12) h = Math.round(h + (4 - h) * (12 - dv) / 3);
+    h = Math.max(0, Math.min(10, h));
+    height[idx(x, z)] = h;
+    topType[idx(x, z)] = h <= 2 ? T.SAND : h === 3 ? T.SAND : h >= 7 ? T.STONE : T.GRASS;
+  }
+  // village structures
+  const addExtra = (x, y, z, t) => { extras.push({ x, y, z, t }); extraAt.set(key3(x, y, z), t); };
+  const huts = [[-6, -5], [6, -5], [-6, 5], [6, 5]];
+  for (const [hx, hz] of huts) {
+    const cx = HALF + hx, cz = HALF + hz; const base = 5;
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      const door = dx === 0 && dz === 1;
+      for (let y = base; y < base + 2; y++) { if (door && y === base) continue; if (Math.abs(dx) === 1 || Math.abs(dz) === 1) addExtra(cx + dx, y, cz + dz, T.PLANK); }
+      addExtra(cx + dx, base + 2, cz + dz, T.OAK);
+    }
+  }
+  // trees
+  for (let z = 2; z < N - 2; z++) for (let x = 2; x < N - 2; x++) {
+    const h = height[idx(x, z)];
+    if (h < 4 || h > 7) continue;
+    if (Math.hypot(x - HALF + .5, z - HALF + .5) < 11) continue;
+    const f = n2(x * 0.09 + 10, z * 0.09 + 10);
+    if (rnd() < (f > 0.05 ? 0.11 : 0.015)) {
+      let ok = true; for (const t of trees) if (Math.abs(t.x - x) < 3 && Math.abs(t.z - z) < 3) { ok = false; break; }
+      if (!ok) continue;
+      const kind = rnd() < 0.35 ? "birch" : "oak";
+      const th = kind === "birch" ? 5 : 4;
+      trees.push({ x, z, base: h + 1, h: th, kind });
+    }
+  }
+  rebuildTreeIndex();
 }
-const TEX = {
-  grassTop: pxTex((g, r) => noiseFill(g, r, "#5fae3a", ["#4f9a30", "#6fc247", "#78cc4e", "#559f33"], 70), 3),
-  grassSide: pxTex((g, r) => {
-    noiseFill(g, r, "#8a5a34", ["#7a4e2c", "#9a6840", "#6e4526"], 50);
-    g.fillStyle = "#5fae3a"; g.fillRect(0, 0, 16, 3);
-    for (let x = 0; x < 16; x++) { const h = 1 + Math.floor(r() * 3); g.fillStyle = r() > 0.5 ? "#5fae3a" : "#4f9a30"; g.fillRect(x, 3, 1, h); }
-  }, 4),
-  dirt: pxTex((g, r) => noiseFill(g, r, "#8a5a34", ["#7a4e2c", "#9a6840", "#6e4526", "#a07048"], 60), 5),
-  stone: pxTex((g, r) => noiseFill(g, r, "#8d8d8d", ["#7a7a7a", "#9c9c9c", "#6f6f6f"], 60), 6),
-  cobble: pxTex((g, r) => {
-    noiseFill(g, r, "#5c5c5c", ["#505050"], 20);
-    const cells = [[0,0,7,6],[8,0,8,5],[0,7,5,5],[6,6,6,6],[13,6,3,6],[0,13,8,3],[9,13,7,3]];
-    for (const [x,y,w,h] of cells) { g.fillStyle = r() > 0.5 ? "#8a8a8a" : "#7d7d7d"; g.fillRect(x, y, w - 1, h - 1); g.fillStyle = "#a4a4a4"; g.fillRect(x, y, w - 1, 1); }
-  }, 7),
-  sand: pxTex((g, r) => noiseFill(g, r, "#dccf8e", ["#d2c480", "#e6da9c", "#cabb74"], 50), 8),
-  water: pxTex((g, r) => { noiseFill(g, r, "#2f6fd6", ["#2a64c4", "#3b7be0", "#275bb4"], 40); g.fillStyle = "#5b97f0"; for (let i = 0; i < 5; i++) g.fillRect(Math.floor(r()*12), Math.floor(r()*16), 3, 1); }, 9),
-  bark: pxTex((g, r) => { noiseFill(g, r, "#6b4a2b", ["#5a3d22", "#7c5834"], 30); g.fillStyle = "#4e341c"; for (let x = 1; x < 16; x += 4) g.fillRect(x, 0, 1, 16); }, 10),
-  logTop: pxTex((g, r) => { noiseFill(g, r, "#b08a55", ["#a37e4b"], 20); g.strokeStyle = "#6b4a2b"; g.strokeRect(2.5, 2.5, 11, 11); g.strokeRect(5.5, 5.5, 5, 5); }, 11),
-  leaves: pxTex((g, r) => noiseFill(g, r, "#3f8f2a", ["#347a22", "#4ea336", "#2c6a1c", "#59b53e"], 90), 12),
-  planks: pxTex((g, r) => { noiseFill(g, r, "#b8894f", ["#a87a43", "#c6965a"], 30); g.fillStyle = "#7a5730"; for (let y = 3; y < 16; y += 4) g.fillRect(0, y, 16, 1); g.fillRect(5, 0, 1, 3); g.fillRect(11, 4, 1, 3); g.fillRect(3, 8, 1, 3); g.fillRect(9, 12, 1, 3); }, 13),
-  farmland: pxTex((g, r) => { noiseFill(g, r, "#5a3a20", ["#4c3019", "#684426"], 40); g.fillStyle = "#3e2714"; for (let x = 1; x < 16; x += 4) g.fillRect(x, 0, 2, 16); }, 14),
-  wheat: pxTex((g) => { g.clearRect(0,0,16,16); for (let x = 1; x < 16; x += 3) { g.fillStyle = "#c9a233"; g.fillRect(x, 3, 1, 13); g.fillStyle = "#f0d060"; g.fillRect(x - 1, 2, 3, 4); } }, 15),
-  door: pxTex((g) => { g.fillStyle = "#7a5230"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#5e3d22"; g.fillRect(2, 2, 12, 14); g.fillStyle = "#d8c27a"; g.fillRect(11, 8, 2, 2); }, 18),
-  glow: pxTex((g) => { g.fillStyle = "#6b4a2b"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#ffe08a"; g.fillRect(2, 2, 12, 12); g.fillStyle = "#fff6cc"; g.fillRect(4, 4, 8, 8); g.fillStyle = "#8a5a2b"; g.fillRect(7, 2, 2, 12); g.fillRect(2, 7, 12, 2); }, 17),
-};
-function lam(map, extra = {}) { return new THREE.MeshLambertMaterial({ map, ...extra }); }
-function sideMats(side, top, bottom) { const s = lam(side); return [s, s, lam(top), lam(bottom || top), s, s]; }
+function rebuildTreeIndex() {
+  treeAt = new Map();
+  for (const t of trees) {
+    for (let y = t.base; y < t.base + t.h; y++) treeAt.set(key3(t.x, y, t.z), t.kind === "birch" ? T.BIRCH : T.OAK);
+    const top = t.base + t.h;
+    const r = t.kind === "birch" ? 1 : 2;
+    for (let dy = -2; dy <= 1; dy++) for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+      if (dx === 0 && dz === 0 && dy < 0) continue;
+      if (Math.abs(dx) === r && Math.abs(dz) === r && (dy === -2 || r === 2 && dy === 1)) continue;
+      if (dy === 1 && (Math.abs(dx) + Math.abs(dz) > 1)) continue;
+      const k = key3(t.x + dx, top + dy, t.z + dz);
+      if (!treeAt.has(k)) treeAt.set(k, t.kind === "birch" ? T.BLEAF : T.LEAF);
+    }
+  }
+}
 
-const app = document.getElementById("app");
-const renderer = new THREE.WebGLRenderer({ antialias: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-app.appendChild(renderer.domElement);
+/* standing height (world y of feet) at grid cell */
+function standY(gx, gz) {
+  gx = Math.max(0, Math.min(N - 1, gx)); gz = Math.max(0, Math.min(N - 1, gz));
+  let top = height[idx(gx, gz)];
+  if (top < WATER) top = WATER; // wade on water surface
+  for (const e of extras) if (e.x === gx && e.z === gz && e.y > top) top = e.y;
+  return top + 1;
+}
+function getHeightAt(x, z) { return standY(Math.floor(x + HALF), Math.floor(z + HALF)); }
+function blocked(x, z, feetY) {
+  const gx = Math.floor(x + HALF), gz = Math.floor(z + HALF);
+  if (gx < 0 || gz < 0 || gx >= N || gz >= N) return true;
+  const s = standY(gx, gz);
+  if (s - feetY > 1.05) return true;
+  if (treeAt.has(key3(gx, height[idx(gx, gz)] + 1, gz)) && feetY < height[idx(gx, gz)] + 3) return true;
+  return false;
+}
 
+/* ---------------- textures ---------------- */
+function px(kind) {
+  const c = document.createElement("canvas"); c.width = c.height = 16; const g = c.getContext("2d");
+  const rnd = mulberry32(hashSeed(kind));
+  const fill = (base, vars, n) => { g.fillStyle = base; g.fillRect(0, 0, 16, 16); for (let i = 0; i < n; i++) { g.fillStyle = vars[Math.floor(rnd() * vars.length)]; g.fillRect(Math.floor(rnd() * 16), Math.floor(rnd() * 16), 1 + Math.floor(rnd() * 2), 1 + Math.floor(rnd() * 2)); } };
+  switch (kind) {
+    case "grass": fill("#5fae3a", ["#4f9a2e", "#6fc247", "#3f8a26", "#79cc50"], 70); break;
+    case "sand": fill("#dccb8a", ["#d0bd78", "#e8d99c", "#c9b56e"], 60); break;
+    case "dirt": fill("#7a5230", ["#6a4527", "#8a5e38", "#5d3c22"], 60); break;
+    case "stone": fill("#8a8a8a", ["#7a7a7a", "#9a9a9a", "#6e6e6e"], 60); break;
+    case "cobble": fill("#7d7d7d", ["#666", "#949494", "#5a5a5a"], 40); g.strokeStyle = "#555"; for (let i = 0; i < 16; i += 4) { g.strokeRect(0.5, i + .5, 16, 4); } break;
+    case "gold": fill("#8a8a8a", ["#7a7a7a", "#9a9a9a"], 40); g.fillStyle = "#f7d64a"; [[3, 3], [10, 4], [5, 10], [11, 11], [4, 4], [11, 5], [6, 11], [12, 11]].forEach(([a, b]) => g.fillRect(a, b, 2, 2)); break;
+    case "diamond": fill("#8a8a8a", ["#7a7a7a", "#9a9a9a"], 40); g.fillStyle = "#5ff2ea"; [[3, 4], [10, 3], [6, 10], [12, 11]].forEach(([a, b]) => g.fillRect(a, b, 2, 2)); g.fillStyle = "#c8fffd"; g.fillRect(3, 4, 1, 1); g.fillRect(10, 3, 1, 1); break;
+    case "oak": fill("#6b4a26", ["#5a3d1e", "#7c5830", "#4e341a"], 30); for (let x = 2; x < 16; x += 4) { g.fillStyle = "#4e341a"; g.fillRect(x, 0, 1, 16); } break;
+    case "birch": fill("#d8d4c8", ["#c9c4b6"], 20); g.fillStyle = "#3a3a36"; for (let i = 0; i < 7; i++) g.fillRect(Math.floor(rnd() * 14), Math.floor(rnd() * 15), 2 + Math.floor(rnd() * 2), 1); break;
+    case "leaf": fill("#3d8a2a", ["#2f7020", "#4ea036", "#357d24"], 80); break;
+    case "bleaf": fill("#6fae4a", ["#5f9a3c", "#84c25c"], 80); break;
+    case "plank": fill("#b08a4e", ["#a07a40", "#c0985a"], 30); g.fillStyle = "#7a5a2e"; for (let y = 3; y < 16; y += 4) g.fillRect(0, y, 16, 1); g.fillRect(8, 0, 1, 3); g.fillRect(4, 4, 1, 3); g.fillRect(12, 8, 1, 3); break;
+    case "water": fill("#2f8fd6", ["#2a82c4", "#3aa0e6", "#2576b4"], 40); break;
+  }
+  const tx = new THREE.CanvasTexture(c); tx.magFilter = THREE.NearestFilter; tx.minFilter = THREE.NearestFilter; tx.colorSpace = THREE.SRGBColorSpace; return tx;
+}
+const texNames = ["grass", "sand", "dirt", "stone", "gold", "diamond", "oak", "birch", "leaf", "bleaf", "plank", "water", "cobble"];
+const tex = {}; texNames.forEach(n => tex[n] = px(n));
+const lam = (map, o = {}) => new THREE.MeshLambertMaterial({ map, ...o });
+const side = { [T.GRASS]: "dirt", [T.SAND]: "sand", [T.STONE]: "stone", [T.GOLD]: "gold", [T.DIAMOND]: "diamond", [T.COBBLE]: "cobble" };
+const TILE = { grassTop: 0, grassSide: 2, sand: 1, dirt: 2, stone: 3, gold: 4, diamond: 5, oak: 6, birch: 7, leaf: 8, bleaf: 9, plank: 10, water: 11, cobble: 12 };
+function makeAtlas(water) {
+  const names = ["grass", "sand", "dirt", "stone", "gold", "diamond", "oak", "birch", "leaf", "bleaf", "plank", "water", "cobble"];
+  const c = document.createElement("canvas"); c.width = 64; c.height = 64; const g = c.getContext("2d");
+  names.forEach((n, i) => { g.drawImage(tex[n].image, (i % 4) * 16, Math.floor(i / 4) * 16); });
+  // grass side tile (index 13): dirt with grass strip on top
+  g.drawImage(tex.dirt.image, (13 % 4) * 16, Math.floor(13 / 4) * 16);
+  g.drawImage(tex.grass.image, 0, 0, 16, 4, (13 % 4) * 16, Math.floor(13 / 4) * 16, 16, 4);
+  const tx = new THREE.CanvasTexture(c); tx.magFilter = THREE.NearestFilter; tx.minFilter = THREE.NearestFilter; tx.colorSpace = THREE.SRGBColorSpace; tx.generateMipmaps = false; tx.flipY = false;
+  return tx;
+}
+const atlasOpaque = makeAtlas();
+function atlasMaterial(water) {
+  const m = new THREE.MeshLambertMaterial({ map: atlasOpaque, transparent: !!water, opacity: water ? 0.72 : 1, alphaTest: 0 });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = "attribute float aTile;\nvarying float vTile;\nvarying vec3 vNrm;\n" + sh.vertexShader
+      .replace("#include <uv_vertex>", "#include <uv_vertex>\n vTile = aTile; vNrm = normal;");
+    sh.fragmentShader = "varying float vTile;\nvarying vec3 vNrm;\n" + sh.fragmentShader.replace("#include <map_fragment>", `
+      float tile = vTile;
+      #ifdef USE_INSTANCING
+      if (vTile > 19.5) { tile = abs(vNrm.y) > 0.5 ? (vNrm.y > 0.0 ? 0.0 : 2.0) : 13.0; }
+      #endif
+      vec2 tuv = vec2(mod(tile, 4.0), floor(tile / 4.0));
+      vec2 fuv = fract(vMapUv);
+      fuv = fuv * 0.94 + 0.03;
+      vec2 auv = (tuv + fuv) / 4.0;
+      vec4 sampledDiffuseColor = texture2D(map, auv);
+      diffuseColor *= sampledDiffuseColor;
+    `);
+  };
+  m.customProgramCacheKey = () => "atlas" + (water ? "w" : "o");
+  return m;
+}
+const matOpaque = atlasMaterial(false), matWater = atlasMaterial(true);
+
+/* ---------------- three setup ---------------- */
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.getElementById("app").appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 400);
-camera.position.set(28, 24, 33);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(12, 1.2, 12);
-controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI * 0.48;
-controls.minDistance = 6;
-controls.maxDistance = 78;
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 300);
+const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x4a5a30, 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2d0, 1.6); sun.position.set(30, 50, 20); scene.add(sun);
+scene.fog = new THREE.Fog(0x87c5f0, 40, 95);
 
-const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x5a4630, 0.9);
-scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-sun.position.set(22, 36, 16);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
-sun.shadow.bias = -0.0006;
-scene.add(sun);
-sun.target.position.set(12, 0, 12);
-scene.add(sun.target);
-
-{
-  const pts = [];
-  const rnd = mulberry(99);
-  for (let i = 0; i < 520; i++) {
-    const a = rnd() * Math.PI * 2, b = rnd() * Math.PI * 0.46 + 0.06, R = 170;
-    pts.push(12 + Math.cos(a) * Math.cos(b) * R, Math.sin(b) * R, 12 + Math.sin(a) * Math.cos(b) * R);
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, transparent: true, opacity: 0, sizeAttenuation: false })));
-}
-const stars = scene.children.find(o => o.isPoints);
-
-const M = sim.map;
-const box = new THREE.BoxGeometry(1, 1, 1);
-const world = new THREE.Group();
-scene.add(world);
-const dummy = new THREE.Object3D();
-function addInstanced(geo, mat, items, cast = true) {
-  if (!items.length) return null;
-  const mesh = new THREE.InstancedMesh(geo, mat, items.length);
-  items.forEach((it, i) => {
-    dummy.position.set(it[0], it[1], it[2]);
-    dummy.scale.set(it[3] ?? 1, it[4] ?? 1, it[5] ?? 1);
-    dummy.rotation.set(0, it[6] ?? 0, 0);
-    dummy.updateMatrix();
-    mesh.setMatrixAt(i, dummy.matrix);
-  });
-  mesh.castShadow = cast; mesh.receiveShadow = true;
-  world.add(mesh);
-  return mesh;
-}
-const grassItems = [], dirtItems = [], stoneItems = [], sandItems = [], farmItems = [], waterItems = [];
-for (let z = 0; z < 24; z++) for (let x = 0; x < 24; x++) {
-  const t = M.tiles[z][x];
-  const cx = x + 0.5, cz = z + 0.5;
-  if (t === "water") { waterItems.push([cx, -0.62, cz]); stoneItems.push([cx, -1.7, cz]); continue; }
-  if (t === "pond") { waterItems.push([cx, 0.18, cz, 1, 0.7, 1]); stoneItems.push([cx, -0.7, cz]); continue; }
-  stoneItems.push([cx, -1.0, cz]);
-  if (t === "sand") { sandItems.push([cx, -0.08, cz, 1, 0.84, 1]); continue; }
-  dirtItems.push([cx, 0.0, cz]);
-  if (t === "grass" || t === "farmland") grassItems.push([cx, 0.0, z + 0.5]);
-  if (t === "farmland") farmItems.push([cx, 0.56, cz, 1, 0.12, 1]);
-}
-const ocean = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshLambertMaterial({ map: TEX.water, transparent: true, opacity: 0.9 }));
-ocean.material.map = TEX.water.clone();
-ocean.material.map.wrapS = ocean.material.map.wrapT = THREE.RepeatWrapping;
-ocean.material.map.repeat.set(90, 90);
-ocean.material.map.needsUpdate = true;
-ocean.rotation.x = -Math.PI / 2;
-ocean.position.set(12, -0.2, 12);
-scene.add(ocean);
-
-addInstanced(box, lam(TEX.stone), stoneItems, false);
-addInstanced(box, sideMats(TEX.dirt, TEX.dirt), dirtItems);
-addInstanced(box, sideMats(TEX.grassSide, TEX.grassTop, TEX.dirt), grassItems);
-addInstanced(box, lam(TEX.sand), sandItems);
-addInstanced(box, lam(TEX.farmland), farmItems, false);
-addInstanced(box, new THREE.MeshLambertMaterial({ map: TEX.water, transparent: true, opacity: 0.82 }), waterItems, false);
-
-const trunkItems = [], leafItems = [];
-for (const [x, z, h] of M.trees) {
-  for (let i = 0; i < h; i++) trunkItems.push([x + 0.5, 1.0 + i, z + 0.5, 0.55, 1, 0.55]);
-  const top = 1.0 + h;
-  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
-    if (Math.abs(dx) === 1 && Math.abs(dz) === 1 && (x + z) % 3 === 0) continue;
-    leafItems.push([x + 0.5 + dx, top - 0.45, z + 0.5 + dz]);
-    if (Math.abs(dx) + Math.abs(dz) <= 1) leafItems.push([x + 0.5 + dx, top + 0.55, z + 0.5 + dz]);
-  }
-  leafItems.push([x + 0.5, top + 1.5, z + 0.5]);
-}
-addInstanced(box, sideMats(TEX.bark, TEX.logTop), trunkItems);
-addInstanced(box, lam(TEX.leaves), leafItems);
-const rockItems = [];
-for (const [x, z, h] of M.rocks) for (let i = 0; i < h; i++) rockItems.push([x + 0.5, 0.9 + i * 0.75, z + 0.5, 0.95, 0.8, 0.9]);
-addInstanced(box, lam(TEX.cobble), rockItems);
-{
-  const cropMat = new THREE.MeshLambertMaterial({ map: TEX.wheat, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide });
-  const plane = new THREE.PlaneGeometry(0.9, 0.85);
-  const crops = M.crops;
-  if (crops.length) {
-    const mesh = new THREE.InstancedMesh(plane, cropMat, crops.length * 2);
-    let i = 0;
-    for (const [x, z] of crops) for (const rot of [Math.PI / 4, -Math.PI / 4]) {
-      dummy.position.set(x + 0.5, 1.02, z + 0.5); dummy.rotation.set(0, rot, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
-      mesh.setMatrixAt(i++, dummy.matrix);
+let worldGroup = new THREE.Group(); scene.add(worldGroup);
+let drawCallsInfo = 0;
+function buildMeshes() {
+  scene.remove(worldGroup);
+  worldGroup.traverse(o => { if (o.isInstancedMesh) { o.geometry.dispose(); } });
+  worldGroup = new THREE.Group(); scene.add(worldGroup);
+  const buckets = {};
+  const put = (k, x, y, z) => { (buckets[k] ||= []).push([x, y, z]); };
+  const solidAbove = (x, y, z) => {
+    if (!inMap(x, z)) return false;
+    if (y <= height[idx(x, z)]) return true;
+    return false;
+  };
+  for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+    const h = height[idx(x, z)]; const tt = topType[idx(x, z)];
+    for (let y = 0; y <= h; y++) {
+      // exposed?
+      const exposed = y === h || !solidAbove(x + 1, y, z) || !solidAbove(x - 1, y, z) || !solidAbove(x, y, z + 1) || !solidAbove(x, y, z - 1);
+      if (!exposed) continue;
+      let t = tt;
+      if (y < h) t = h >= 7 ? T.STONE : (tt === T.SAND ? T.SAND : T.DIRT);
+      if (y === h && h >= 7) { const r = ((x * 73856093) ^ (z * 19349663) ^ hashSeed(SEED)) >>> 0; t = r % 23 === 0 ? T.GOLD : r % 31 === 0 ? T.DIAMOND : (r % 3 === 0 ? T.COBBLE : T.STONE); }
+      if (y === h && h < WATER) t = T.SAND;
+      put(t === T.GRASS ? "grassTop" : String(t), x, y, z);
     }
-    world.add(mesh);
+    if (h < WATER) put("water", x, WATER, z);
   }
+  for (const [k, t] of treeAt) { const [x, y, z] = k.split(",").map(Number); put(String(t), x, y, z); }
+  for (const e of extras) put(String(e.t), e.x, e.y, e.z);
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+  const m = new THREE.Matrix4();
+  const opaqueKeys = Object.keys(buckets).filter(k => k !== "water");
+  const total = opaqueKeys.reduce((n, k) => n + buckets[k].length, 0);
+  const im = new THREE.InstancedMesh(geo, matOpaque, Math.max(1, total));
+  const tiles = new Float32Array(Math.max(1, total));
+  let ptr = 0;
+  for (const k of opaqueKeys) {
+    const tile = k === "grassTop" ? 0 : TILE[texNames[Number(k)]];
+    for (const [x, y, z] of buckets[k]) { m.makeTranslation(x - HALF + 0.5, y + 0.5, z - HALF + 0.5); im.setMatrixAt(ptr, m); tiles[ptr] = tile; ptr++; }
+  }
+  im.count = ptr;
+  geo.setAttribute("aTile", new THREE.InstancedBufferAttribute(tiles, 1));
+  im.instanceMatrix.needsUpdate = true; im.frustumCulled = false;
+  worldGroup.add(im);
+  if (buckets.water) {
+    const wg = new THREE.BoxGeometry(1, 1, 1);
+    const wm = new THREE.InstancedMesh(wg, matWater, buckets.water.length);
+    const wt = new Float32Array(buckets.water.length).fill(TILE.water);
+    buckets.water.forEach(([x, y, z], i) => { m.makeTranslation(x - HALF + 0.5, y + 0.35, z - HALF + 0.5); wm.setMatrixAt(i, m); });
+    wg.setAttribute("aTile", new THREE.InstancedBufferAttribute(wt, 1));
+    wm.frustumCulled = false; worldGroup.add(wm);
+  }
+  // campfire
+  const fire = new THREE.Group();
+  const logM = new THREE.MeshLambertMaterial({ color: 0x6b4a26 });
+  for (const r of [0, Math.PI / 2]) { const l = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.25, 0.25), logM); l.rotation.y = r; fire.add(l); }
+  const flame = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.7, 0.45), new THREE.MeshBasicMaterial({ color: 0xff9a2a })); flame.position.y = 0.45; fire.add(flame);
+  const fl2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.4, 0.22), new THREE.MeshBasicMaterial({ color: 0xffe066 })); fl2.position.y = 0.75; fire.add(fl2);
+  fire.position.set(0, standY(HALF, HALF) + 0.12, 0); fire.userData.flame = flame;
+  worldGroup.add(fire); worldGroup.userData.fire = fire;
+  const fl = new THREE.PointLight(0xffa040, 6, 12); fl.position.set(0, standY(HALF, HALF) + 1.5, 0); worldGroup.add(fl);
+
 }
 
-const torchLights = [];
-function addTorch(x, z) {
+/* ---------------- characters ---------------- */
+function box(w, h, d, color, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color })); m.position.set(x, y, z); return m; }
+function makeHumanoid(o) {
   const g = new THREE.Group();
-  const stick = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 0.12), lam(TEX.bark));
-  stick.position.y = 0.36;
-  const flame = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.2), new THREE.MeshBasicMaterial({ color: 0xffc24a }));
-  flame.position.y = 0.8;
-  g.add(stick, flame);
-  g.position.set(x, 0.5, z);
-  world.add(g);
-  const light = new THREE.PointLight(0xffa640, 0, 8, 1.5);
-  light.position.set(x, 1.7, z);
-  world.add(light);
-  torchLights.push(light);
-}
-[[8.2, 8.2], [15.8, 8.2], [8.2, 15.8], [15.8, 15.8], [12, 12], [6.2, 12.2], [17.4, 11]].forEach(([x, z]) => addTorch(x, z));
-
-const glowMats = [];
-const houses = {};
-function makeHouse(level, color) {
-  const g = new THREE.Group();
-  const wallMat = level >= 2 ? lam(TEX.cobble) : lam(TEX.planks);
-  const roofMat = level >= 2 ? lam(TEX.stone) : lam(TEX.bark);
-  const W = 3;
-  const H = level >= 2 ? 3 : 2;
-  for (let dx = 0; dx < W; dx++) for (let dz = 0; dz < W; dz++) {
-    const edge = dx === 0 || dz === 0 || dx === W - 1 || dz === W - 1;
-    if (!edge) continue;
-    for (let y = 0; y < H; y++) {
-      if (dz === W - 1 && dx === 1 && y < 2) {
-        if (y === 0) {
-          const door = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.55, 0.1), lam(TEX.door));
-          door.position.set(dx, 0.78, dz + 0.46);
-          g.add(door);
-        }
-        continue;
-      }
-      const isWindow = y === 1 && ((dz === 0 && dx === 1) || (dx === 0 && dz === 1) || (dx === W - 1 && dz === 1));
-      const mat = isWindow ? new THREE.MeshLambertMaterial({ map: TEX.glow, emissive: 0xffb347, emissiveIntensity: 0 }) : wallMat;
-      if (isWindow) glowMats.push(mat);
-      const m = new THREE.Mesh(box, mat);
-      m.position.set(dx, y + 0.5, dz);
-      m.castShadow = true; m.receiveShadow = true;
-      g.add(m);
-    }
+  const skin = o.skin ?? 0xe0b088;
+  const body = box(0.5, 0.7, 0.28, o.shirt, 0, 1.02, 0); g.add(body);
+  const head = box(0.46, 0.46, 0.46, o.head ?? skin, 0, 1.6, 0); g.add(head);
+  g.add(box(0.08, 0.08, 0.02, 0x111111, -0.1, 1.63, 0.235)); g.add(box(0.08, 0.08, 0.02, 0x111111, 0.1, 1.63, 0.235));
+  const legL = new THREE.Group(), legR = new THREE.Group();
+  legL.position.set(-0.13, 0.68, 0); legR.position.set(0.13, 0.68, 0);
+  legL.add(box(0.22, 0.68, 0.24, o.pants, 0, -0.34, 0)); legR.add(box(0.22, 0.68, 0.24, o.pants, 0, -0.34, 0));
+  g.add(legL, legR);
+  const armL = new THREE.Group(), armR = new THREE.Group();
+  armL.position.set(-0.36, 1.33, 0); armR.position.set(0.36, 1.33, 0);
+  armL.add(box(0.2, 0.66, 0.22, o.sleeve ?? o.shirt, 0, -0.3, 0)); armR.add(box(0.2, 0.66, 0.22, o.sleeve ?? o.shirt, 0, -0.3, 0));
+  g.add(armL, armR);
+  if (o.hair !== undefined) { const h = box(0.5, 0.14, 0.5, o.hair, 0, 1.84, 0); g.add(h); }
+  if (o.crown) {
+    const c = box(0.5, 0.12, 0.5, 0xffd23a, 0, 1.9, 0); g.add(c);
+    for (const [x, z] of [[-0.2, 0.2], [0.2, 0.2], [0, 0.2], [-0.2, -0.2], [0.2, -0.2]]) g.add(box(0.1, 0.14, 0.1, 0xffd23a, x, 2.0, z));
+    g.add(box(0.08, 0.08, 0.04, 0xe0203a, 0, 1.9, 0.26));
   }
-  for (let layer = 0; layer < 2; layer++) {
-    const s = W + 0.5 - layer * 1.15;
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(s, 0.45, s), roofMat);
-    roof.position.set(1, H + 0.22 + layer * 0.45, 1);
-    roof.castShadow = true;
-    g.add(roof);
+  if (o.sword) {
+    const s = new THREE.Group(); s.position.set(0, -0.6, 0.1);
+    s.add(box(0.08, 0.08, 0.25, 0x5a3a1a, 0, 0, 0.05));
+    const blade = box(0.07, 0.07, 0.9, 0xd8e6f0, 0, 0, 0.6); s.add(blade);
+    s.rotation.x = -0.6; armR.add(s); g.userData.sword = s;
   }
-  if (level >= 2) {
-    for (const [cx, cz] of [[-0.15, -0.15], [2.15, -0.15], [-0.15, 2.15], [2.15, 2.15]]) {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), lam(TEX.cobble));
-      c.position.set(cx, H + 1.15, cz);
-      c.castShadow = true;
-      g.add(c);
-    }
+  if (o.axe) { const s = new THREE.Group(); s.position.set(0, -0.6, 0.1); s.add(box(0.07, 0.07, 0.9, 0x6b4a26, 0, 0, 0.3)); s.add(box(0.1, 0.3, 0.25, 0x999999, 0, 0, 0.7)); s.rotation.x = -0.5; armR.add(s); }
+  if (o.glasses) { g.add(box(0.16, 0.1, 0.02, 0x222222, -0.1, 1.64, 0.24)); g.add(box(0.16, 0.1, 0.02, 0x222222, 0.1, 1.64, 0.24)); g.add(box(0.06, 0.02, 0.02, 0x222222, 0, 1.65, 0.24)); 
+    g.children[g.children.length-3].material = new THREE.MeshBasicMaterial({ color: 0x88ccff, transparent: true, opacity: .7 }); }
+  if (o.coat) { g.add(box(0.54, 0.62, 0.32, 0xf4f4f4, 0, 0.98, 0)); g.add(box(0.12, 0.5, 0.02, 0x3a6fd8, 0, 1.02, 0.165)); }
+  if (o.ears) { g.add(box(0.14, 0.2, 0.08, o.head, -0.15, 1.92, 0)); g.add(box(0.14, 0.2, 0.08, o.head, 0.15, 1.92, 0)); g.add(box(0.1, 0.06, 0.06, 0xff9ab0, 0, 1.56, 0.25)); }
+  if (o.hood) { g.add(box(0.52, 0.5, 0.5, o.shirt, 0, 1.62, -0.04)); }
+  if (o.cap) { g.add(box(0.5, 0.12, 0.5, 0x2a3550, 0, 1.87, 0)); g.add(box(0.46, 0.04, 0.2, 0x1a2238, 0, 1.83, 0.32)); }
+  if (o.camo) {
+    const grp = new THREE.Group();
+    grp.add(box(0.52, 0.16, 0.52, 0x4b6b2f, 0, 1.9, 0)); grp.add(box(0.62, 0.04, 0.66, 0x3c5826, 0, 1.83, 0.02));
+    grp.add(box(0.12, 0.08, 0.02, 0x2e441c, -0.12, 1.9, 0.265)); grp.add(box(0.1, 0.08, 0.02, 0x6b5a2a, 0.12, 1.92, 0.265));
+    g.add(grp);
   }
-  const pole = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.5, 0.08), lam(TEX.bark));
-  pole.position.set(1, H + 1.5, 1);
-  g.add(pole);
-  const banner = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.7), new THREE.MeshLambertMaterial({ color }));
-  banner.position.set(1, H + 1.85, 1.4);
-  g.add(banner);
+  g.userData = { ...g.userData, legL, legR, armL, armR, headY: 2.1 };
   return g;
 }
-for (const id of IDS) {
-  const [px, pz] = M.plots[id];
-  houses[id] = { level: 0, group: null, pop: 1, px, pz };
+function makeLabel(name, color) {
+  const d = document.createElement("div"); d.className = "lbl";
+  d.innerHTML = '<div class="bubble"></div><span class="plate" style="border-color:' + color + '">' + name + "</span>";
+  document.getElementById("labels").appendChild(d);
+  return d;
 }
-
-function shade(hex, f) { const c = new THREE.Color(hex); c.multiplyScalar(f); return c; }
-const villagers = {};
-function makeVillager(meta) {
-  const g = new THREE.Group();
-  const skin = meta.id === "cat" ? "#f0a23c" : meta.id === "caveman" ? "#c98a5a" : "#e8b88a";
-  const outfit = meta.color;
-  const skinMat = new THREE.MeshLambertMaterial({ color: skin });
-  const outMat = new THREE.MeshLambertMaterial({ color: outfit });
-  const darkMat = new THREE.MeshLambertMaterial({ color: shade(outfit, 0.55) });
-  const legMat = meta.id === "caveman" ? new THREE.MeshLambertMaterial({ color: "#8d4b28" }) : darkMat;
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.68, 0.28), outMat);
-  body.position.y = 0.76;
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), skinMat);
-  head.position.y = 1.36;
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
-  for (const ex of [-0.12, 0.12]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.02), eyeMat); e.position.set(ex, 0.02, 0.255); head.add(e); }
-  const arms = [], legs = [];
-  for (const s of [-1, 1]) {
-    const arm = new THREE.Group();
-    const am = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.64, 0.22), meta.id === "caveman" || meta.id === "cat" ? skinMat : outMat);
-    am.position.y = -0.3;
-    arm.add(am);
-    arm.position.set(s * 0.36, 1.05, 0);
-    g.add(arm); arms.push(arm);
-    const leg = new THREE.Group();
-    const lm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.24), legMat);
-    lm.position.y = -0.21;
-    leg.add(lm);
-    leg.position.set(s * 0.13, 0.42, 0);
-    g.add(leg); legs.push(leg);
-  }
-  g.add(body, head);
-  if (meta.id === "cat") {
-    for (const s of [-1, 1]) { const ear = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.12), skinMat); ear.position.set(s * 0.16, 0.33, 0); head.add(ear); }
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.55), skinMat); tail.position.set(0, 0.62, -0.38); tail.rotation.x = -0.7; g.add(tail);
-    for (const s of [-1, 1]) { const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.02), new THREE.MeshLambertMaterial({ color: 0xb86a18 })); stripe.position.set(s * 0.2, 0.16, 0.255); head.add(stripe); }
-  } else if (meta.id === "ceo") {
-    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.14, 0.54), new THREE.MeshLambertMaterial({ color: 0x1c1c1c })); hair.position.y = 0.24; head.add(hair);
-    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.38, 0.03), new THREE.MeshLambertMaterial({ color: 0xd42a2a })); tie.position.set(0, 0.08, 0.15); body.add(tie);
-  } else if (meta.id === "tcm") {
-    const robe = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.46, 0.34), outMat); robe.position.y = -0.42; body.add(robe);
-    const hat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.32), new THREE.MeshLambertMaterial({ color: 0x0d5c38 })); hat.position.y = 0.32; head.add(hat);
-  } else if (meta.id === "caveman") {
-    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.22, 0.56), new THREE.MeshLambertMaterial({ color: 0x4a2a14 })); hair.position.y = 0.22; head.add(hair);
-    const axe = new THREE.Group();
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.72, 0.07), lam(TEX.bark));
-    const headA = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.1), lam(TEX.cobble)); headA.position.y = 0.28;
-    axe.add(handle, headA); axe.position.set(0, -0.58, 0.16); axe.rotation.x = Math.PI / 2.1;
-    arms[1].add(axe);
-  } else if (meta.id === "guard") {
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.56), darkMat); cap.position.y = 0.3; head.add(cap);
-    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.22), darkMat); brim.position.set(0, 0.23, 0.34); head.add(brim);
-  } else if (meta.id === "conspiracy") {
-    const hood = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.34, 0.6), outMat); hood.position.set(0, 0.16, -0.02); head.add(hood);
-  }
-  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  g.scale.setScalar(1.2);
-  world.add(g);
-  const tag = document.createElement("div");
-  tag.className = "nametag";
-  tag.innerHTML = '<span class="nm"></span><span class="act"></span>';
-  tag.querySelector(".nm").textContent = meta.short;
-  tag.querySelector(".nm").style.color = "#fff";
-  document.getElementById("labels").appendChild(tag);
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-  bubble.style.display = "none";
-  document.getElementById("labels").appendChild(bubble);
-  return { g, arms, legs, tag, bubble, meta, cur: new THREE.Vector3(), from: new THREE.Vector3(), to: new THREE.Vector3(), phase: Math.random() * 6, data: null };
-}
-for (const v of sim.villagers) villagers[v.id] = makeVillager(v);
-
-const mobPool = [];
-function makeMob(kind) {
-  const g = new THREE.Group();
-  if (kind === "slime") {
-    const outer = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.72, 0.85), new THREE.MeshLambertMaterial({ color: 0x62d85c, transparent: true, opacity: 0.8 }));
-    outer.position.y = 0.36;
-    const core = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.42), new THREE.MeshLambertMaterial({ color: 0x2c8a32 }));
-    core.position.y = 0.32;
-    g.add(outer, core);
-    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.02), new THREE.MeshBasicMaterial({ color: 0x0b2a0b })); e.position.set(s * 0.16, 0.44, 0.43); g.add(e); }
-  } else {
-    const skin = new THREE.MeshLambertMaterial({ color: 0x4f9a45 });
-    const shirt = new THREE.MeshLambertMaterial({ color: 0x2a7f86 });
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skin); head.position.y = 1.35;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.66, 0.26), shirt); body.position.y = 0.78;
-    g.add(head, body);
-    for (const s of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.58, 0.18), skin); arm.position.set(s * 0.33, 0.98, 0.26); arm.rotation.x = -Math.PI / 2.2; g.add(arm);
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.45, 0.2), new THREE.MeshLambertMaterial({ color: 0x343878 })); leg.position.set(s * 0.12, 0.22, 0); g.add(leg);
-      const e = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.02), new THREE.MeshBasicMaterial({ color: 0x111 })); e.position.set(s * 0.11, 0.02, 0.235); head.add(e);
-    }
-  }
-  g.userData.kind = kind;
-  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  g.visible = false;
-  world.add(g);
-  return g;
-}
-
-let frameIdx = 0;
-let frameT = 0;
-let playing = true;
-let speed = 1;
-let followId = null;
-const FRAME_SEC = 7.5;
-
-const timelineEl = document.getElementById("pane-timeline");
-const statusEl = document.getElementById("pane-status");
-const badge = document.getElementById("badge");
-const ticker = document.getElementById("ticker");
-
-function dramaClass(text) {
-  if (/偷|袭击|恨|门外|回绝|揍/.test(text)) return "drama";
-  if (/盖起|升级|收留/.test(text)) return "build";
-  return "";
-}
-function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-
-function renderTimeline(upto) {
-  let html = "";
-  for (let i = upto; i >= 0; i--) {
-    const f = frames[i];
-    for (let j = f.events.length - 1; j >= 0; j--) {
-      const e = f.events[j];
-      html += '<div class="ev ' + dramaClass(e.text) + (i === upto ? " now" : "") + '"><div class="when">第' + f.day + '天<br>' + esc(f.phaseName) + '</div><div><div>' + esc(e.text) + '</div>' + (e.speech ? '<div class="say">“' + esc(e.speech) + '”</div>' : "") + (e.thought ? '<div class="think">内心：' + esc(e.thought) + '</div>' : "") + '</div></div>';
-    }
-  }
-  timelineEl.innerHTML = html;
-}
-function relColor(v) { return v <= -4 ? "neg" : v >= 4 ? "pos" : ""; }
-function renderStatus(f) {
-  let html = '<div class="cards">';
-  for (const v of f.villagers) {
-    const m = META[v.id];
-    const house = v.houseLevel === 0 ? "🏚️ 流浪" : v.houseLevel === 1 ? "🏠 木屋" : "🏰 石头堡垒";
-    html += '<div class="card ' + (followId === v.id ? "sel" : "") + '" data-id="' + v.id + '"><h4><span class="dot" style="background:' + m.color + '"></span>' + esc(m.name) + '</h4>'
-      + '<div class="bar" title="生命"><i style="width:' + v.hp + '%;background:#e74c3c"></i></div>'
-      + '<div class="bar" title="饥饿"><i style="width:' + v.hunger + '%;background:#e0a030"></i></div>'
-      + '<div class="meta">❤️' + v.hp + ' · 🍗' + v.hunger + ' · ' + house + '<br>🪵' + v.wood + ' 🪨' + v.stone + ' 🍞' + v.food + ' · ' + esc(v.mood) + '<br>' + (frameIdx === 0 ? "刚刚降临" : (ACTION_ICON[v.action] || "💤")) + (v.targetId && META[v.targetId] ? " → " + esc(META[v.targetId].short) : "") + '</div></div>';
-  }
-  html += '</div><div id="relations"><b>关系网</b>（行对列的好感：-10 死仇 … +10 盟友）<table><tr><th></th>' + IDS.map(i => '<th>' + esc(META[i].short) + '</th>').join("") + '</tr>';
-  for (const v of f.villagers) {
-    html += '<tr><th>' + esc(META[v.id].short) + '</th>' + IDS.map(o => o === v.id ? "<td>—</td>" : '<td class="' + relColor(v.relations[o] ?? 0) + '">' + (v.relations[o] ?? 0) + '</td>').join("") + '</tr>';
-  }
-  html += '</table><p class="hint">点居民卡片或 3D 小人，镜头会跟随他。</p></div>';
-  statusEl.innerHTML = html;
-  statusEl.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => setFollow(c.dataset.id)));
-}
-function setFollow(id) {
-  followId = followId === id ? null : id;
-  document.getElementById("followChip").style.display = followId ? "block" : "none";
-  renderStatus(frames[frameIdx]);
-}
-document.getElementById("followChip").onclick = () => { followId = null; document.getElementById("followChip").style.display = "none"; renderStatus(frames[frameIdx]); };
-
-function syncHouses(f, instant) {
-  for (const v of f.villagers) {
-    const h = houses[v.id];
-    if (v.houseLevel === h.level) continue;
-    if (h.group) world.remove(h.group);
-    h.level = v.houseLevel;
-    if (v.houseLevel > 0) {
-      h.group = makeHouse(v.houseLevel, META[v.id].color);
-      h.group.position.set(h.px - 0.5, 0.5, h.pz - 1.6);
-      world.add(h.group);
-      h.pop = instant ? 1 : 0;
-      h.group.scale.setScalar(instant ? 1 : 0.01);
-    } else h.group = null;
-  }
-}
-
-function applyFrame(i, instant = false) {
-  frameIdx = i;
-  const f = frames[i];
-  const prev = frames[Math.max(0, i - 1)];
-  badge.textContent = "第" + f.day + "天 · " + f.phaseName;
-  badge.classList.toggle("night", !!f.isNight);
-  for (const v of f.villagers) {
-    const o = villagers[v.id];
-    const pv = prev.villagers.find(p => p.id === v.id) || v;
-    o.from.set(pv.pos[0], 0, pv.pos[1]);
-    o.to.set(v.pos[0], 0, v.pos[1]);
-    if (instant || i === 0) o.cur.copy(o.to);
-    o.data = v;
-    o.tag.querySelector(".act").textContent = i === 0 ? "" : (ACTION_ICON[v.action] || "");
-    if (v.speech && i > 0) {
-      o.bubble.style.display = "block";
-      o.bubble.innerHTML = '<span class="who" style="color:' + o.meta.color + '">' + esc(o.meta.short) + '</span> ' + esc(v.speech);
-    } else o.bubble.style.display = "none";
-  }
-  syncHouses(f, instant || i === 0);
-  for (const m of mobPool) m.visible = false;
-  (f.mobs || []).forEach((mb, k) => {
-    if (!mobPool[k] || mobPool[k].userData.kind !== mb.kind) {
-      if (mobPool[k]) world.remove(mobPool[k]);
-      mobPool[k] = makeMob(mb.kind);
-    }
-    const mm = mobPool[k];
-    mm.visible = true;
-    mm.position.set(mb.pos[0], 0.5, mb.pos[1]);
-  });
-  const drama = f.events.filter(e => dramaClass(e.text));
-  const show = (drama.length ? drama : f.events).slice(0, 3);
-  ticker.innerHTML = show.map(e => '<div class="tick ' + dramaClass(e.text) + '">' + esc(e.text) + '</div>').join("");
-  renderTimeline(i);
-  renderStatus(f);
-}
-applyFrame(0, true);
-
-document.getElementById("playBtn").onclick = () => { playing = !playing; document.getElementById("playBtn").textContent = playing ? "⏸ 暂停" : "▶ 播放"; };
-document.querySelectorAll("[data-speed]").forEach(b => b.onclick = () => {
-  speed = Number(b.dataset.speed);
-  document.querySelectorAll("[data-speed]").forEach(x => x.classList.toggle("on", x === b));
-  playing = true; document.getElementById("playBtn").textContent = "⏸ 暂停";
-});
-document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
-  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
-  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "pane-" + t.dataset.pane));
-  document.getElementById("drawer").classList.remove("closed");
-  document.getElementById("toggleDrawer").textContent = "收起";
-});
-document.getElementById("toggleDrawer").onclick = () => {
-  const d = document.getElementById("drawer");
-  d.classList.toggle("closed");
-  document.getElementById("toggleDrawer").textContent = d.classList.contains("closed") ? "展开" : "收起";
-};
-document.getElementById("liveBtn").onclick = () => document.querySelector('.tab[data-pane="live"]').click();
-
-const ray = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-let downXY = null;
-renderer.domElement.addEventListener("pointerdown", e => { downXY = [e.clientX, e.clientY]; });
-renderer.domElement.addEventListener("pointerup", e => {
-  if (!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 6) return;
-  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-  ray.setFromCamera(pointer, camera);
-  const hits = ray.intersectObjects(IDS.map(id => villagers[id].g), true);
-  if (!hits.length) return;
-  let o = hits[0].object;
-  while (o && !IDS.some(id => villagers[id].g === o)) o = o.parent;
-  const id = IDS.find(id => villagers[id].g === o);
-  if (id) { followId = null; setFollow(id); }
-});
-
-const skyStops = {
-  morning: { sky: new THREE.Color("#8fc4ff"), sun: new THREE.Color("#fff4dc"), inten: 2.2, hemi: 0.95, night: 0 },
-  noon: { sky: new THREE.Color("#74b4ff"), sun: new THREE.Color("#ffffff"), inten: 2.5, hemi: 1.05, night: 0 },
-  dusk: { sky: new THREE.Color("#ef9456"), sun: new THREE.Color("#ffb070"), inten: 1.55, hemi: 0.72, night: 0.28 },
-  midnight: { sky: new THREE.Color("#070d22"), sun: new THREE.Color("#8fa6ff"), inten: 0.32, hemi: 0.26, night: 1 },
-  late_night: { sky: new THREE.Color("#040713"), sun: new THREE.Color("#7d93f0"), inten: 0.26, hemi: 0.2, night: 1 },
-  dawn: { sky: new THREE.Color("#f0b4c6"), sun: new THREE.Color("#ffd2c0"), inten: 1.35, hemi: 0.72, night: 0.32 },
-};
-const skyColor = new THREE.Color();
-scene.fog = new THREE.Fog(0x8fc4ff, 55, 145);
-
-const KEY_STORE = "voxel_live_openai_key";
-const keyInput = document.getElementById("keyInput");
-try { if (sessionStorage.getItem(KEY_STORE)) keyInput.placeholder = "已保存临时 Key（sessionStorage）"; } catch (e) {}
-document.getElementById("forgetKey").onclick = () => { try { sessionStorage.removeItem(KEY_STORE); } catch (e) {} keyInput.value = ""; keyInput.placeholder = "临时 Key（仅存 sessionStorage）"; document.getElementById("liveStatus").textContent = "已清除临时 Key。"; };
-const PERSONAS = sim.villagers.map(v => v.id + ": " + v.persona).join("\n");
-const SYSTEM = "你是一个方块沙盒小世界的居民大脑。世界里有6个性格鲜明的方块村民，他们完全自主地生活。你要同时扮演这6个村民，根据当前世界状态，为每个人决定这一回合真正符合其性格、处境和恩怨的行动。\n行动：chop 砍树+2~3木头；mine 挖石头+2~3石头；farm 种地+2~3食物；build 盖房（0到1需4木头，1到2需4石头）；eat 吃1食物；trade 与targetId交易；steal 偷targetId的资源；beg_shelter 仅夜里且自己没房时求有房的targetId收留；fight_mob 仅夜里打怪；rest 休息。\nspeech 为中文台词，thought 为内心。\n输出严格JSON：{\"decisions\":[{\"id\":\"ceo\",\"action\":\"chop\",\"targetId\":null,\"speech\":\"...\",\"thought\":\"...\"}]}，必须包含 ceo,tcm,caveman,cat,guard,conspiracy。";
-
-function nextPhase(f) {
-  const idx = PHASE_ORDER.findIndex(p => p[0] === f.phase);
-  const n = (idx + 1) % PHASE_ORDER.length;
-  return { day: n === 0 ? f.day + 1 : f.day, phase: PHASE_ORDER[n][0], phaseName: PHASE_ORDER[n][1], isNight: PHASE_ORDER[n][2] };
-}
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const SPOTS = { forest: [[3.5, 4.5], [5.5, 3.5], [4.5, 6.5], [2.5, 7.5], [6.5, 6.5], [3.5, 9.5]], quarry: [[19.5, 4.5], [21.5, 5.5], [18.5, 6.5], [20.5, 3.5], [21.5, 7.5], [18.5, 3.5]], farm: [[4.5, 18.5], [6.5, 19.5], [3.5, 20.5], [5.5, 21.5], [7.5, 17.5], [2.5, 18.5]] };
-const CN = { wood: "木头", stone: "石头", food: "食物" };
-function plotPos(id) { const [x, z] = M.plots[id]; return [x + 0.5, z + 2.5]; }
-
-function simulateLocal(prevFrame, decisions, np, disaster) {
-  const S = {};
-  for (const v of prevFrame.villagers) S[v.id] = JSON.parse(JSON.stringify(v));
-  const byId = {};
-  for (const d of decisions || []) if (d && IDS.includes(d.id)) byId[d.id] = d;
-  const events = [];
-  const night = np.isNight;
-  const mobs = [];
-  if (night) {
-    const spots = [[7.5, 11.5], [16.5, 12.5], [11.5, 3.5], [3.5, 13.5], [17.5, 15.5]];
-    const n = 2 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < n; i++) { const slime = Math.random() < 0.5; mobs.push({ id: "mob" + i, kind: slime ? "slime" : "zombie", name: slime ? "绿史莱姆" : "方块僵尸", pos: spots[i], hp: 20 }); }
-    events.push({ actor: null, action: "spawn", target: null, text: "🌙夜幕降临，" + n + "只怪物在岛上出没：" + mobs.map(m => m.name).join("、"), speech: "", thought: "" });
-  }
-  if (disaster) events.push({ actor: null, action: "disaster", target: null, text: "🛸上帝空投：" + disaster, speech: "", thought: "" });
-  const rel = (a, b, d) => { S[a].relations[b] = clamp((S[a].relations[b] || 0) + d, -10, 10); };
-  for (const id of IDS) { S[id].sheltered = !night || S[id].houseLevel >= 1; S[id].shelteredBy = null; }
-  const order = [...IDS].sort(() => Math.random() - 0.5);
-  for (const id of order) {
-    const s = S[id];
-    const d = byId[id] || {};
-    const act = ["chop","mine","farm","build","eat","trade","steal","beg_shelter","fight_mob","rest"].includes(d.action) ? d.action : "rest";
-    const tgt = IDS.includes(d.targetId) && d.targetId !== id ? d.targetId : null;
-    s.action = act; s.targetId = tgt; s.speech = String(d.speech || "").slice(0, 60); s.thought = String(d.thought || "").slice(0, 50);
-    const nm = META[id].short, tn = tgt ? META[tgt].short : "";
-    let ev = "";
-    const spot = z => SPOTS[z][IDS.indexOf(id) % SPOTS[z].length];
-    if (act === "chop") { const g = 2 + Math.floor(Math.random() * 2); s.wood += g; s.pos = spot("forest"); ev = nm + "去森林砍树，获得" + g + "木头"; }
-    else if (act === "mine") { const g = 2 + Math.floor(Math.random() * 2); s.stone += g; s.pos = spot("quarry"); ev = nm + "去矿区挖石头，获得" + g + "石头"; }
-    else if (act === "farm") { const g = 2 + Math.floor(Math.random() * 2); s.food += g; s.pos = spot("farm"); ev = nm + "去农田耕作，收获" + g + "食物"; }
-    else if (act === "build") {
-      s.pos = plotPos(id);
-      if (s.houseLevel === 0 && s.wood >= 4) { s.wood -= 4; s.houseLevel = 1; ev = "🏠" + nm + "花4木头盖起了一座木屋！"; }
-      else if (s.houseLevel === 1 && s.stone >= 4) { s.stone -= 4; s.houseLevel = 2; ev = "🏰" + nm + "花4石头把木屋升级成了石头堡垒！"; }
-      else if (s.houseLevel >= 2) ev = nm + "的堡垒已经是顶级，巡视了一圈";
-      else ev = nm + "想盖房，但材料不够，只能干瞪眼";
-      if (night && s.houseLevel >= 1) s.sheltered = true;
-    } else if (act === "eat") {
-      if (s.food >= 1) { s.food--; s.hunger = clamp(s.hunger + 35, 0, 100); s.hp = clamp(s.hp + 10, 0, 100); ev = nm + "吃掉1份食物，饱餐一顿"; }
-      else ev = nm + "想吃东西，却发现背包里没有食物";
-    } else if (act === "trade" && tgt) {
-      const t = S[tgt]; s.pos = plotPos(tgt);
-      if ((t.relations[id] || 0) <= -6) { ev = "🤝" + nm + "想和" + tn + "交易，被记仇的" + tn + "一口回绝"; rel(id, tgt, -1); }
-      else {
-        const res = ["wood", "stone", "food"];
-        const give = res.reduce((a, b) => s[b] > s[a] ? b : a, "wood");
-        const opts = res.filter(r => r !== give && t[r] >= 1);
-        if (s[give] >= 1 && opts.length) { const want = opts.reduce((a, b) => t[b] > t[a] ? b : a, opts[0]); s[give]--; t[give]++; t[want]--; s[want]++; rel(id, tgt, 2); rel(tgt, id, 2); ev = "🤝" + nm + "用1" + CN[give] + "和" + tn + "换了1" + CN[want] + "，关系升温"; }
-        else ev = nm + "想和" + tn + "交易，但双方没有可交换的东西";
-      }
-    } else if (act === "steal" && tgt) {
-      const t = S[tgt]; s.pos = plotPos(tgt);
-      const loot = ["wood", "stone", "food"].reduce((a, b) => t[b] > t[a] ? b : a, "wood");
-      if (t[loot] <= 0) { rel(tgt, id, -4); ev = "😈" + nm + "想偷" + tn + "，却发现对方穷得叮当响，还被当场发现！"; }
-      else { const amt = Math.min(2, t[loot]); t[loot] -= amt; s[loot] += amt; rel(tgt, id, -4); rel(id, tgt, -1); if (Math.random() < 0.35) { s.hp = clamp(s.hp - 5, 0, 100); ev = "😈" + nm + "偷走了" + tn + "的" + amt + CN[loot] + "，被当场抓住挨了一顿揍！"; } else ev = "😈" + nm + "悄悄顺走了" + tn + "的" + amt + CN[loot] + "，" + tn + "发现失窃后咬牙切齿"; }
-    } else if (act === "beg_shelter") {
-      if (!night) ev = nm + "大白天就想去别人家借宿，被当成怪人";
-      else if (s.houseLevel >= 1) { s.pos = plotPos(id); ev = nm + "自己有房子，却跑去问别人能不能收留"; }
-      else if (tgt) {
-        const t = S[tgt]; s.pos = plotPos(tgt);
-        if (t.houseLevel < 1) ev = "🚪" + nm + "向同样没房的" + tn + "求收留，对方也在露宿";
-        else if ((t.relations[id] || 0) >= -2) { s.sheltered = true; s.shelteredBy = tgt; rel(id, tgt, 2); rel(tgt, id, 1); ev = "🚪" + nm + "夜里敲开" + tn + "的家门，被收留过夜，感激不已"; }
-        else { rel(id, tgt, -2); ev = "🚪" + nm + "夜里求" + tn + "收留，被砰地关在门外！"; }
-      } else ev = nm + "在夜里挨家敲门，却没人应";
-    } else if (act === "fight_mob") {
-      if (!night || !mobs.length) ev = nm + "挥舞家伙巡逻了一圈，没有怪物";
-      else { const m = mobs[Math.floor(Math.random() * mobs.length)]; s.pos = [m.pos[0] + 0.8, m.pos[1] + 0.8]; if (Math.random() < 0.8) { const loot = ["food", "stone", "wood"][Math.floor(Math.random() * 3)]; s[loot]++; ev = "⚔️" + nm + "英勇击退了" + m.name + "，缴获1" + CN[loot] + "！"; } else { const dmg = 8 + Math.floor(Math.random() * 8); s.hp = clamp(s.hp - dmg, 0, 100); ev = "⚔️" + nm + "与" + m.name + "缠斗落了下风，受伤掉了" + dmg + "生命"; } }
-    } else { if (s.houseLevel >= 1) s.pos = plotPos(id); s.hp = clamp(s.hp + 3, 0, 100); ev = nm + "找地方歇了口气"; }
-    s.result = ev;
-    events.push({ actor: id, action: act, target: tgt, text: ev, speech: s.speech, thought: s.thought });
-  }
-  for (const id of IDS) {
-    const s = S[id];
-    s.hunger = clamp(s.hunger - 8, 0, 100);
-    if (s.hunger === 0) { s.hp = clamp(s.hp - 6, 0, 100); events.push({ actor: id, action: "starve", target: null, text: "🍖" + META[id].short + "饿得头晕眼花，生命-6", speech: "", thought: "" }); }
-    if (night && mobs.length && !s.sheltered && s.action !== "fight_mob" && Math.random() < 0.6) { const m = mobs[Math.floor(Math.random() * mobs.length)]; const dmg = 6 + Math.floor(Math.random() * 8); s.hp = clamp(s.hp - dmg, 0, 100); events.push({ actor: id, action: "mob_attack", target: null, text: "🧟夜里" + META[id].short + "无家可归露宿野外，被" + m.name + "袭击，生命-" + dmg + "！", speech: "", thought: "" }); }
-  }
-  return { turn: prevFrame.turn + 1, day: np.day, phase: np.phase, phaseName: np.phaseName, isNight: night, mobs, villagers: IDS.map(i => S[i]), events, highlights: events.filter(e => dramaClass(e.text)).map(e => e.text).slice(0, 5), live: true };
-}
-
-document.getElementById("nextTurnBtn").onclick = async () => {
-  const status = document.getElementById("liveStatus");
-  let key = keyInput.value.trim();
-  try { if (key) sessionStorage.setItem(KEY_STORE, key); else key = sessionStorage.getItem(KEY_STORE) || ""; } catch (e) {}
-  if (!key) { status.textContent = "请先粘贴临时 OpenAI API Key（只存 sessionStorage）。"; return; }
-  keyInput.value = "";
-  const prev = frames[frames.length - 1];
-  const np = nextPhase(prev);
-  const disaster = document.getElementById("disaster").value;
-  const lines = prev.villagers.map(s => s.id + "(" + META[s.id].short + ") 生命" + s.hp + " 饥饿" + s.hunger + " 木" + s.wood + " 石" + s.stone + " 粮" + s.food + " 房" + s.houseLevel + "级 心情" + s.mood);
-  const recent = frames.slice(-2).flatMap(f => f.events.map(e => e.text)).slice(-8);
-  const user = "现在是 第" + np.day + "天 · " + np.phaseName + "（" + (np.isNight ? "夜晚" : "白天") + "）。" + (disaster ? "突发事件：" + disaster + "。" : "") + "\n居民状态：\n" + lines.join("\n") + "\n最近事件：\n" + recent.join("\n") + "\n人设：\n" + PERSONAS + "\n请给出6个居民本回合的自主决定。";
-  status.textContent = "正在呼叫 gpt-6-luna …";
-  try {
-    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-      body: JSON.stringify({ model: "gpt-6-luna", response_format: { type: "json_object" }, max_completion_tokens: 2200, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }] })
-    });
-    if (!resp.ok) { status.textContent = "调用失败：HTTP " + resp.status; return; }
-    const data = await resp.json();
-    const parsed = JSON.parse(data.choices[0].message.content);
-    const nf = simulateLocal(prev, parsed.decisions, np, disaster);
-    frames.push(nf);
-    applyFrame(frames.length - 2);
-    frameT = 0;
-    playing = true;
-    status.textContent = "gpt-6-luna 已推演：第" + np.day + "天 · " + np.phaseName + "。正在播放。";
-  } catch (err) {
-    status.textContent = "调用失败：" + (err && err.message ? err.message : err) + "。若是浏览器跨域限制，仍可观看已记录的三天。";
-  }
-};
-
-const clock = new THREE.Clock();
 const tmpV = new THREE.Vector3();
-function project(pos, el, yOff) {
-  tmpV.set(pos.x, pos.y + yOff, pos.z);
-  tmpV.project(camera);
-  el.style.left = ((tmpV.x * 0.5 + 0.5) * window.innerWidth) + "px";
-  el.style.top = ((-tmpV.y * 0.5 + 0.5) * window.innerHeight) + "px";
-  el.style.visibility = tmpV.z > 1 ? "hidden" : "visible";
+function placeLabel(el, obj, yOff) {
+  tmpV.set(obj.position.x, obj.position.y + yOff, obj.position.z).project(camera);
+  if (tmpV.z > 1) { el.style.display = "none"; return; }
+  el.style.display = "";
+  const sx = (tmpV.x * 0.5 + 0.5) * innerWidth, sy = (-tmpV.y * 0.5 + 0.5) * innerHeight;
+  el.style.transform = "translate(-50%,-100%) translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px)";
 }
-function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
-function animate() {
-  requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.1);
-  if (playing) {
-    frameT += dt * speed / FRAME_SEC;
-    if (frameT >= 1) {
-      if (frameIdx < frames.length - 1) { frameT = 0; applyFrame(frameIdx + 1); }
-      else frameT = 1;
-    }
-  }
-  const f = frames[frameIdx];
-  const moveT = ease(clamp(frameT / 0.42, 0, 1));
-  const time = clock.elapsedTime;
-  for (const id of IDS) {
-    const o = villagers[id];
-    const before = o.cur.clone();
-    o.cur.lerpVectors(o.from, o.to, moveT);
-    const moving = before.distanceTo(o.cur) > 0.0015;
-    o.g.position.set(o.cur.x, 0.5, o.cur.z);
-    if (moving) {
-      o.g.rotation.y = Math.atan2(o.to.x - o.from.x, o.to.z - o.from.z);
-      const sw = Math.sin(time * 11 + o.phase) * 0.75;
-      o.arms[0].rotation.x = sw; o.arms[1].rotation.x = -sw;
-      o.legs[0].rotation.x = -sw; o.legs[1].rotation.x = sw;
-      o.g.position.y += Math.abs(Math.sin(time * 10 + o.phase)) * 0.05;
-    } else {
-      const act = o.data ? o.data.action : "rest";
-      if (act === "chop" || act === "mine" || act === "fight_mob" || act === "build") o.arms[1].rotation.x = -1.1 + Math.sin(time * 9 + o.phase) * 0.85;
-      else o.arms[1].rotation.x *= 0.85;
-      o.arms[0].rotation.x *= 0.85;
-      o.legs[0].rotation.x *= 0.85; o.legs[1].rotation.x *= 0.85;
-      o.g.position.y += Math.sin(time * 2 + o.phase) * 0.02;
-      if (act === "steal") o.g.position.y -= 0.1;
-    }
-    project(o.g.position, o.tag, 2.05);
-    project(o.g.position, o.bubble, 2.85);
-  }
-  for (const id of IDS) {
-    const h = houses[id];
-    if (h.group && h.pop < 1) {
-      h.pop = Math.min(1, h.pop + dt * 1.8);
-      const p = h.pop;
-      const s = p < 0.7 ? (p / 0.7) * 1.18 : 1.18 - ((p - 0.7) / 0.3) * 0.18;
-      h.group.scale.setScalar(Math.max(0.01, s));
-    }
-  }
-  mobPool.forEach((m, k) => {
-    if (!m.visible) return;
-    m.position.y = 0.5 + Math.abs(Math.sin(time * 3 + k)) * (m.userData.kind === "slime" ? 0.32 : 0.04);
-    m.rotation.y = Math.sin(time * 0.7 + k) * 0.6;
-  });
+/* player */
+const player = { obj: makeHumanoid({ shirt: 0x2aa7a0, pants: 0x3b4a8a, crown: true, sword: true, hair: 0x3a2616 }), x: 2.5, z: 3.5, y: 0, yaw: 0, hp: 20, kills: 0, vy: 0, walk: 0, atk: 0, hurt: 0, bread: 5 };
+scene.add(player.obj);
+player.label = makeLabel("👑 造物主·姜帝临", "#ffd23a");
 
-  const cur = skyStops[f.phase] || skyStops.noon;
-  const prevF = frames[Math.max(0, frameIdx - 1)];
-  const prevStop = skyStops[prevF.phase] || cur;
-  const blend = ease(clamp(frameT / 0.28, 0, 1));
-  skyColor.copy(prevStop.sky).lerp(cur.sky, blend);
-  scene.background = skyColor;
-  scene.fog.color.copy(skyColor);
-  sun.color.copy(prevStop.sun).lerp(cur.sun, blend);
-  sun.intensity = THREE.MathUtils.lerp(prevStop.inten, cur.inten, blend);
-  hemi.intensity = THREE.MathUtils.lerp(prevStop.hemi, cur.hemi, blend);
-  const nightFactor = THREE.MathUtils.lerp(prevStop.night, cur.night, blend);
-  if (stars) stars.material.opacity = nightFactor;
-  const flick = 0.85 + Math.sin(time * 13) * 0.08 + Math.sin(time * 27) * 0.05;
-  torchLights.forEach(l => { l.intensity = nightFactor * 7 * flick; });
-  glowMats.forEach(m => { m.emissiveIntensity = 0.15 + nightFactor * 1.5; });
-
-  if (followId) {
-    const o = villagers[followId];
-    controls.target.lerp(new THREE.Vector3(o.g.position.x, 1.2, o.g.position.z), 0.08);
-  }
-  controls.update();
-  document.getElementById("progress").style.width = (((frameIdx + frameT) / Math.max(1, frames.length - 1)) * 100) + "%";
-  renderer.render(scene, camera);
-}
-animate();
-document.getElementById("loading").style.display = "none";
-window.addEventListener("resize", () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+const NPCS = [
+  { id: "ceo", name: "卷王霸总·林克", short: "林克", color: "#2f6bff", look: { shirt: 0x2f6bff, pants: 0x1c2a55, hair: 0x111111 }, persona: "西装革履的卷王霸总，满嘴KPI、赋能、闭环、抓手，痴迷垄断木材。" },
+  { id: "tcm", name: "赛博老中医·阿酮", short: "阿酮", color: "#1faa6b", look: { shirt: 0x1faa6b, pants: 0x2d5a40, hair: 0xdddddd }, persona: "翡翠绿长袍赛博老中医，脑科学混搭养生，爱劝人喝温水、查皮质醇。" },
+  { id: "caveman", name: "暴躁原始人·姜大锤", short: "姜大锤", color: "#e23b2f", look: { shirt: 0xe23b2f, pants: 0x7a3a1a, skin: 0xc98a5a, hair: 0x3a1a0a, axe: true }, persona: "扛石斧的红毛皮原始人，直肠子猛男，爱打怪，讨厌偷东西的咪咪。", fighter: true },
+  { id: "cat", name: "八卦哲学猫·咪咪", short: "咪咪", color: "#f29a2e", look: { shirt: 0xf29a2e, pants: 0xc8781e, head: 0xf6b04a, ears: true }, persona: "橘黄色诗人猫，张口两句酸诗，爱传八卦拱火，曾偷姜大锤的木头被揍。" },
+  { id: "guard", name: "快疯的保安·小李", short: "小李", color: "#8a8f99", look: { shirt: 0x5a6270, pants: 0x2f3540, cap: true }, persona: "灰色制服保安，只想过安稳日子，天天喊明天就辞职。" },
+  { id: "conspiracy", name: "阴谋论宅男·阿强", short: "阿强", color: "#8b4fd6", look: { shirt: 0x8b4fd6, pants: 0x3a2a55, hood: true }, persona: "电光紫连帽衫宅男，坚信外星人和锦鲤操控小镇，口头禅'我就知道！'。" },
+  { id: "fu", name: "黑心心理医生·小辅", short: "小辅", color: "#ffffff", look: { shirt: 0xdddddd, pants: 0x444a55, coat: true, glasses: true, hair: 0x222222 }, persona: "卧底的黑心心理医生，挂牌'解忧小木屋'，表面温和疏导，暗地吃瓜拱火，刚给阿强塞过半块面包，还撺掇咪咪去藏姜大锤的斧头。", spy: true },
+  { id: "hao", name: "八卦线人·小号", short: "小号", color: "#6b8e3a", look: { shirt: 0x4b6b2f, pants: 0x3a4a2a, camo: true }, persona: "卧底的八卦线人，戴绿色迷彩帽，爱蹲草丛偷听，拿面包收买阿强套情报，偷偷给上帝递小纸条。", spy: true },
+];
+const FALLBACK = {
+  ceo: ["造物主驾到？正好，木材KPI的闭环方案我已经做好了。", "凌晨也要赋能！这片地我准备建总部。", "咪咪又在附近转悠，我的木头得盯紧。"],
+  tcm: ["造物主，先喝口温水，皮质醇别太高。", "山上的金矿脉看着旺，但养生还是要靠种粮。", "夜里湿气重，早点进屋歇着。"],
+  caveman: ["你是谁？要打架还是砍树？", "咪咪偷俺木头，俺记着呢！", "怪物来了正好，俺斧头痒！"],
+  cat: ["风吹方块落，造物主踏歌来。", "我可没偷东西，那是木头自己流浪。", "嘘，小辅医生说今晚有好戏。"],
+  guard: ["造物主好……我明天就辞职，真的。", "夜里野怪多，您悠着点。", "谁再半夜敲我门，我就……算了。"],
+  conspiracy: ["我就知道！天上掉下来的造物主，肯定和外星人有关！", "你看那条河，流向不对劲，锦鲤在导航。", "小号又躲草丛里了，他在监听我。"],
+  fu: ["造物主，放松，深呼吸……顺便告诉我，您最近和谁有矛盾？", "我只是个普通心理医生，呵呵。", "咪咪最近情绪需要'疏导'，我来安排。"],
+  hao: ["嘘——上帝，是我，小号。刚从小辅那儿听到点风声。", "阿强收了我的面包，说地堡底下有信号。", "我在草丛里蹲着呢，有瓜随时递纸条。"],
+};
+const npcObjs = [];
+NPCS.forEach((n, i) => {
+  const o = makeHumanoid(n.look); scene.add(o);
+  const a = (i / NPCS.length) * Math.PI * 2;
+  const r = n.spy ? 8.5 : 5;
+  const x = Math.cos(a) * r, z = Math.sin(a) * r;
+  const npc = { ...n, obj: o, x, z, y: 0, tx: x, tz: z, yaw: 0, walk: 0, hp: 20, memory: [], state: "wander", timer: Math.random() * 3, label: makeLabel((n.spy ? "🕵️ " : "") + n.name, n.color), bubbleT: 0, sayCd: 2 + i * 1.3 };
+  npcObjs.push(npc);
 });
-window.__voxel = { frames, seek(i) { frameT = 0.8; applyFrame(i, true); playing = false; }, get idx() { return frameIdx; }, errors: [] };
-window.addEventListener("error", e => window.__voxel.errors.push(String(e.message)));
+
+/* mobs */
+const mobs = [];
+function makeMob(type) {
+  const g = new THREE.Group(); const parts = [];
+  if (type === "zombie") {
+    g.add(box(0.5, 0.7, 0.28, 0x2a8c8c, 0, 1.02, 0));
+    const h = box(0.46, 0.46, 0.46, 0x4caf50, 0, 1.6, 0); g.add(h);
+    g.add(box(0.08, 0.08, 0.02, 0x111, -0.1, 1.63, 0.235)); g.add(box(0.08, 0.08, 0.02, 0x111, 0.1, 1.63, 0.235));
+    const al = box(0.2, 0.2, 0.66, 0x4caf50, -0.36, 1.25, 0.3), ar = box(0.2, 0.2, 0.66, 0x4caf50, 0.36, 1.25, 0.3); g.add(al, ar);
+    const ll = box(0.22, 0.68, 0.24, 0x3b3f8a, -0.13, 0.34, 0), lr = box(0.22, 0.68, 0.24, 0x3b3f8a, 0.13, 0.34, 0); g.add(ll, lr);
+  } else if (type === "slime") {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), new THREE.MeshLambertMaterial({ color: 0x5dff5a, transparent: true, opacity: 0.7, emissive: 0x1a6a1a }));
+    s.position.y = 0.45; g.add(s);
+    const core = box(0.45, 0.45, 0.45, 0x2fae2f, 0, 0.45, 0); g.add(core);
+    g.add(box(0.1, 0.12, 0.02, 0x0a2a0a, -0.15, 0.55, 0.46)); g.add(box(0.1, 0.12, 0.02, 0x0a2a0a, 0.15, 0.55, 0.46));
+    g.userData.slime = s;
+  } else {
+    const b = box(0.5, 0.9, 0.3, 0x3fae3a, 0, 0.75, 0); g.add(b);
+    const h = box(0.5, 0.5, 0.5, 0x4cc244, 0, 1.45, 0); g.add(h);
+    g.add(box(0.1, 0.14, 0.02, 0x0a0a0a, -0.12, 1.5, 0.255)); g.add(box(0.1, 0.14, 0.02, 0x0a0a0a, 0.12, 1.5, 0.255)); g.add(box(0.1, 0.16, 0.02, 0x0a0a0a, 0, 1.32, 0.255));
+    for (const [x, z] of [[-0.13, 0.2], [0.13, 0.2], [-0.13, -0.2], [0.13, -0.2]]) g.add(box(0.24, 0.3, 0.24, 0x2f8a2c, x, 0.15, z));
+    for (let i = 0; i < 8; i++) g.add(box(0.1, 0.1, 0.02, 0x1f5a1c, (Math.random() - .5) * .4, 0.45 + Math.random() * .6, 0.155));
+  }
+  g.traverse(o => { if (o.isMesh) parts.push(o); });
+  g.userData.parts = parts.map(p => ({ m: p, c: p.material.color.clone() }));
+  return g;
+}
+const MOB_NAME = { zombie: "方块僵尸", slime: "弹跳史莱姆", creeper: "苦力怕" };
+function spawnMob(type, near) {
+  let x, z, tries = 0;
+  do {
+    if (near) { const a = Math.random() * 6.28, r = 6 + Math.random() * 5; x = near.x + Math.cos(a) * r; z = near.z + Math.sin(a) * r; }
+    else { x = (Math.random() - .5) * 56; z = (Math.random() - .5) * 56; }
+    tries++;
+  } while (tries < 30 && (Math.hypot(x, z) < 11 || Math.hypot(x - player.x, z - player.z) < 7 || getHeightAt(x, z) <= WATER + 0.5 && false));
+  const o = makeMob(type); scene.add(o);
+  const m = { type, obj: o, x, z, y: getHeightAt(x, z), hp: type === "creeper" ? 6 : type === "zombie" ? 8 : 4, yaw: 0, t: Math.random() * 5, tx: x, tz: z, kx: 0, kz: 0, flash: 0, fuse: 0, dead: false, label: makeLabel(MOB_NAME[type], "#7fff7f") };
+  mobs.push(m); return m;
+}
+
+/* particles & drops */
+const particles = [];
+function burst(x, y, z, color, n = 12) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), new THREE.MeshBasicMaterial({ color }));
+    m.position.set(x, y, z); scene.add(m);
+    particles.push({ m, vx: (Math.random() - .5) * 5, vy: 2 + Math.random() * 4, vz: (Math.random() - .5) * 5, life: 0.7 });
+  }
+}
+const drops = [];
+function dropLoot(x, y, z, color) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: .3 }));
+  m.position.set(x, y + 0.5, z); scene.add(m); drops.push({ m, life: 12 });
+}
+
+/* ---------------- day/night ---------------- */
+let timeOfDay = 0.28; // 0..1, 0.25 = morning
+let day = 4;
+let daySpeed = 1 / 240;
+const skyDay = new THREE.Color(0x87c5f0), skyNight = new THREE.Color(0x070b1e), skyDusk = new THREE.Color(0xf08a5a);
+function sunHeight() { return Math.sin((timeOfDay - 0.0) * Math.PI * 2); }
+function isNight() { return sunHeight() < -0.05; }
+
+/* ---------------- UI helpers ---------------- */
+const $ = id => document.getElementById(id);
+function toast(msg, ms = 1800) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), ms); }
+const logEl = $("log");
+function logEvent(text, tag) {
+  const d = document.createElement("div");
+  const now = new Date();
+  d.innerHTML = '<span class="t">[' + (tag || ("D" + day + " " + phaseName())) + " " + now.toLocaleTimeString("zh-CN", { hour12: false }) + "]</span>";
+  d.appendChild(document.createTextNode(text));
+  logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight;
+}
+function phaseName() { const s = sunHeight(); if (s > 0.6) return "正午"; if (s > 0.05) return timeOfDay < 0.5 ? "上午" : "黄昏"; return "深夜"; }
+
+function say(npc, text, secs = 5) { const b = npc.label.querySelector(".bubble"); b.textContent = text; b.classList.add("on"); npc.bubbleT = secs; }
+function sayPlayer(text) { const b = player.label.querySelector(".bubble"); b.textContent = text; b.classList.add("on"); player.bubbleT = 4; }
+
+/* ---------------- world init ---------------- */
+const params = new URLSearchParams(location.search);
+let seedParam = params.get("seed");
+function randomSeed() { return String(Math.floor(100000 + Math.random() * 900000)); }
+function loadWorld(seed) {
+  genWorld(seed);
+  buildMeshes();
+  $("seedInput").value = seed;
+  for (const m of mobs) { scene.remove(m.obj); m.label.remove(); }
+  mobs.length = 0;
+  for (let i = 0; i < 3; i++) spawnMob("zombie");
+  for (let i = 0; i < 3; i++) spawnMob("slime");
+  for (let i = 0; i < 2; i++) spawnMob("creeper");
+  // guarantee one of each type roams near the village edge so they're visible on arrival
+  const near = [["zombie", -7, 6], ["slime", 4, 8], ["creeper", 8, 4]];
+  for (const [t, x, z] of near) { const m = spawnMob(t); m.x = x; m.z = z; m.tx = x; m.tz = z; }
+  player.x = 2.5; player.z = 3.5; player.y = getHeightAt(player.x, player.z);
+  npcObjs.forEach(n => { n.y = getHeightAt(n.x, n.z); });
+  logEvent("🌱 世界已按种子 " + seed + " 生成：64×64 多生态方块大陆（湖泊河流、沙滩、草原森林、矿脉高山、中央村庄）。", "世界");
+}
+loadWorld(seedParam || randomSeed());
+
+$("randSeed").onclick = () => { const s = randomSeed(); loadWorld(s); toast("🎲 新种子 " + s); };
+$("seedInput").onchange = e => { const s = e.target.value.trim(); if (s) { loadWorld(s); toast("🌱 已切换到种子 " + s); } };
+
+/* chronicle */
+fetch("sim_log.json").then(r => r.json()).then(d => {
+  logEvent("📖 载入 gpt-6-luna 自治推演编年史（Day 1–3）：", "编年史");
+  for (const f of d.frames) for (const e of f.events) logEvent(e.text + (e.speech ? " 「" + e.speech + "」" : ""), "D" + f.day + " " + f.phaseName);
+  logEvent("🕵️ Day 4：卧底「黑心心理医生·小辅」塞给阿强半块面包，并撺掇咪咪夜盗姜大锤的石斧。", "D4");
+  logEvent("🕵️ Day 4：卧底「八卦线人·小号」蹲进广场草丛，又塞给阿强一块面包套情报。", "D4");
+  logEvent("👑 造物主·姜帝临降临方块原世界！8 位居民与野外的僵尸、史莱姆、苦力怕开始自由活动。", "D4");
+}).catch(() => logEvent("👑 造物主·姜帝临降临方块原世界！", "D4"));
+
+/* ---------------- input ---------------- */
+const joy = $("joy"), knob = $("knob");
+const move = { x: 0, y: 0 };
+let joyId = null, camId = null, camLast = null;
+let camYaw = Math.PI * 1.15, camPitch = 0.72, camDist = 11;
+function joySet(cx, cy) {
+  const r = joy.getBoundingClientRect(); const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+  let dx = cx - ox, dy = cy - oy; const len = Math.hypot(dx, dy), max = 46;
+  if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+  knob.style.transform = "translate(" + dx + "px," + dy + "px)";
+  move.x = dx / max; move.y = dy / max;
+}
+function joyReset() { knob.style.transform = ""; move.x = 0; move.y = 0; }
+function inUI(t) { return t.closest && t.closest("button,input,#drawer,#modal,#godpop,#chatbar,.pill,.hb"); }
+renderer.domElement.addEventListener("pointerdown", e => {
+  const leftZone = e.clientX < innerWidth * 0.5 && e.clientY > innerHeight * 0.55;
+  if (leftZone && joyId === null) { joyId = e.pointerId; joySet(e.clientX, e.clientY); }
+  else if (camId === null) { camId = e.pointerId; camLast = { x: e.clientX, y: e.clientY }; }
+});
+addEventListener("pointermove", e => {
+  if (e.pointerId === joyId) joySet(e.clientX, e.clientY);
+  else if (e.pointerId === camId && camLast) { camYaw -= (e.clientX - camLast.x) * 0.008; camPitch += (e.clientY - camLast.y) * 0.006; camPitch = Math.max(0.08, Math.min(1.25, camPitch)); camLast = { x: e.clientX, y: e.clientY }; }
+});
+function endPtr(e) { if (e.pointerId === joyId) { joyId = null; joyReset(); } if (e.pointerId === camId) { camId = null; camLast = null; } }
+addEventListener("pointerup", endPtr); addEventListener("pointercancel", endPtr);
+joy.addEventListener("pointerdown", e => { if (joyId === null) { joyId = e.pointerId; joySet(e.clientX, e.clientY); } e.stopPropagation(); });
+const keys = {};
+addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; keys[e.key.toLowerCase()] = true; if (e.key === " ") swing(); });
+addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+/* fullscreen */
+$("fsBtn").onclick = async () => {
+  try {
+    const el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (el.requestFullscreen) await el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else toast("当前浏览器不支持全屏，已是满屏竖屏模式");
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock("portrait").catch(() => {});
+  } catch (err) { toast("全屏请求未生效，页面已按满屏显示"); }
+};
+
+/* API key modal */
+const KEY_STORE = "voxel_luna_key";
+function getKey() { try { return sessionStorage.getItem(KEY_STORE) || ""; } catch (e) { return ""; } }
+function refreshKeyState() { $("keyState").textContent = getKey() ? "✅ 已保存临时 Key，搭话/上帝技会实时调用 gpt-6-luna" : "ℹ️ 未设置 Key：使用内置即时台词，游戏照样能玩"; }
+$("apiBtn").onclick = () => { refreshKeyState(); $("modal").classList.add("on"); };
+$("keyClose").onclick = () => $("modal").classList.remove("on");
+$("keySave").onclick = () => { const v = $("keyInput").value.trim(); if (v) { try { sessionStorage.setItem(KEY_STORE, v); } catch (e) {} $("keyInput").value = ""; } refreshKeyState(); toast("🔑 已保存（仅本标签页）"); };
+$("keyClear").onclick = () => { try { sessionStorage.removeItem(KEY_STORE); } catch (e) {} refreshKeyState(); };
+
+/* log drawer */
+$("logBtn").onclick = () => $("drawer").classList.toggle("on");
+$("logClose").onclick = () => $("drawer").classList.remove("on");
+
+/* block mode */
+let placeMode = false;
+$("aBlk").onclick = () => {
+  if (!placeMode && !blockArmed) { blockArmed = true; doBlock(); return; }
+  placeMode = !placeMode; $("blkLbl").textContent = placeMode ? "放方块" : "挖方块"; toast(placeMode ? "🧱 切换为：放方块" : "🧱 切换为：挖方块");
+};
+let blockArmed = false;
+let inv = { dirt: 0, wood: 0, stone: 0 };
+function frontCell(dist = 1.4) { return { x: player.x + Math.sin(player.yaw) * dist, z: player.z + Math.cos(player.yaw) * dist }; }
+function doBlock() {
+  const f = frontCell(); const gx = Math.floor(f.x + HALF), gz = Math.floor(f.z + HALF);
+  if (!inMap(gx, gz)) return;
+  if (!placeMode) {
+    // tree first
+    const ti = trees.findIndex(t => t.x === gx && t.z === gz);
+    if (ti >= 0) { const t = trees[ti]; trees.splice(ti, 1); rebuildTreeIndex(); inv.wood += 3; burst(gx - HALF + .5, t.base + 1, gz - HALF + .5, 0x6b4a26, 14); buildMeshes(); toast("🪓 砍倒一棵树，+3 木头"); logEvent("👑 造物主砍倒了一棵" + (t.kind === "birch" ? "白桦" : "橡树") + "，获得 3 木头。"); return; }
+    const h = height[idx(gx, gz)];
+    if (h <= 0) return;
+    const ei = extras.findIndex(e => e.x === gx && e.z === gz);
+    if (ei >= 0) { const e = extras.splice(ei, 1)[0]; extraAt.delete(key3(e.x, e.y, e.z)); }
+    else height[idx(gx, gz)] = h - 1;
+    inv.dirt++; burst(gx - HALF + .5, h + .5, gz - HALF + .5, 0x7a5230, 10); buildMeshes();
+  } else {
+    const h = height[idx(gx, gz)];
+    if (h >= 14) return;
+    let top = h; for (const e of extras) if (e.x === gx && e.z === gz && e.y > top) top = e.y;
+    if (top < WATER) { height[idx(gx, gz)] = WATER; }
+    extras.push({ x: gx, y: top + 1, z: gz, t: T.PLANK }); extraAt.set(key3(gx, top + 1, gz), T.PLANK);
+    burst(gx - HALF + .5, top + 1.5, gz - HALF + .5, 0xb08a4e, 6); buildMeshes();
+  }
+}
+
+/* attack */
+function swing() {
+  if (player.atk > 0) return;
+  player.atk = 0.35;
+  let hit = null, hd = 2.6;
+  for (const m of mobs) { if (m.dead) continue; const d = Math.hypot(m.x - player.x, m.z - player.z); if (d < hd) { const ang = Math.atan2(m.x - player.x, m.z - player.z); let diff = Math.abs(((ang - player.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (diff < 1.4 || d < 1.2) { hit = m; hd = d; } } }
+  if (hit) damageMob(hit, 4, player.x, player.z, "👑 造物主");
+  else {
+    // hit NPC? no, just whiff; maybe chop tree in front
+    const f = frontCell(1.3); const gx = Math.floor(f.x + HALF), gz = Math.floor(f.z + HALF);
+    if (trees.some(t => t.x === gx && t.z === gz)) { const pm = placeMode; placeMode = false; doBlock(); placeMode = pm; }
+  }
+}
+$("aAtk").onclick = swing;
+function damageMob(m, dmg, fromX, fromZ, by) {
+  m.hp -= dmg; m.flash = 0.25;
+  const dx = m.x - fromX, dz = m.z - fromZ, l = Math.hypot(dx, dz) || 1;
+  m.kx += dx / l * 7; m.kz += dz / l * 7;
+  burst(m.x, m.y + 0.8, m.z, 0xfff0a0, 10);
+  if (m.hp <= 0 && !m.dead) {
+    m.dead = true; scene.remove(m.obj); m.label.remove();
+    burst(m.x, m.y + 0.6, m.z, 0xffffff, 18);
+    const loot = [0x8a5a2a, 0x6fdc6f, 0x444444][Math.floor(Math.random() * 3)];
+    dropLoot(m.x, m.y, m.z, loot);
+    if (by.startsWith("👑")) { player.kills++; }
+    logEvent("⚔️ " + by + " 击杀了 " + MOB_NAME[m.type] + "，掉落战利品！");
+  }
+}
+
+/* talk */
+let chatTarget = null;
+function nearestNPC(maxD = 8) {
+  let best = null, bd = maxD;
+  for (const n of npcObjs) { const d = Math.hypot(n.x - player.x, n.z - player.z); if (d < bd) { bd = d; best = n; } }
+  return best;
+}
+$("aTalk").onclick = () => {
+  chatTarget = nearestNPC(10) || npcObjs.reduce((a, b) => Math.hypot(a.x - player.x, a.z - player.z) < Math.hypot(b.x - player.x, b.z - player.z) ? a : b);
+  $("chatbar").classList.add("on");
+  $("chatInput").placeholder = "对 " + chatTarget.name + " 说…";
+  $("chatInput").focus();
+};
+$("chatClose").onclick = () => $("chatbar").classList.remove("on");
+$("chatSend").onclick = sendChat;
+$("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+
+async function callLuna(npc, userText, context) {
+  const key = getKey();
+  if (!key) return null;
+  const sys = "你在一个类似《我的世界》的方块小镇里扮演NPC「" + npc.name + "」。人设：" + npc.persona + " 当前是第" + day + "天" + phaseName() + (isNight() ? "（夜晚，野外有野怪）" : "") + "。玩家是降临小镇的「造物主·姜帝临」。" + (context || "") + " 请用符合人设的中文口语回复，1-2句，不超过50字，可以带动作描写。不要提到你是AI。";
+  const msgs = [{ role: "system", content: sys }, ...npc.memory.slice(-8), { role: "user", content: userText }];
+  try {
+    const r = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key }, body: JSON.stringify({ model: "gpt-6-luna", messages: msgs }) });
+    if (!r.ok) { toast("gpt-6-luna 调用失败 HTTP " + r.status + "，改用内置台词"); return null; }
+    const j = await r.json();
+    return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || "").trim() || null;
+  } catch (e) { toast("网络错误，改用内置台词"); return null; }
+}
+function fallbackReply(npc) { const a = FALLBACK[npc.id]; return a[Math.floor(Math.random() * a.length)]; }
+
+async function sendChat() {
+  const text = $("chatInput").value.trim() || "你好呀！";
+  const npc = chatTarget; if (!npc) return;
+  $("chatInput").value = ""; $("chatbar").classList.remove("on");
+  sayPlayer(text);
+  logEvent("💬 造物主 → " + npc.short + "：「" + text + "」");
+  npc.state = "talk"; npc.timer = 6;
+  const live = !!getKey();
+  if (live) say(npc, "……", 8);
+  let reply = await callLuna(npc, "造物主·姜帝临对你说：「" + text + "」", "");
+  const src = reply ? "gpt-6-luna" : "即时台词";
+  if (!reply) reply = fallbackReply(npc);
+  npc.memory.push({ role: "user", content: "造物主说：「" + text + "」" }, { role: "assistant", content: reply });
+  say(npc, reply, 6);
+  logEvent("🗨️ " + npc.short + "：「" + reply + "」 (" + src + ")");
+}
+
+/* god powers */
+$("aGod").onclick = e => { e.stopPropagation(); $("godpop").classList.toggle("on"); };
+addEventListener("pointerdown", e => { if (!e.target.closest("#godpop") && !e.target.closest("#aGod")) $("godpop").classList.remove("on"); });
+$("godpop").onclick = async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("godpop").classList.remove("on");
+  const g = b.dataset.g;
+  const npc = nearestNPC(12);
+  if (g === "bread") {
+    if (!npc) { toast("附近没有居民"); return; }
+    player.bread = Math.max(0, player.bread - 1); npc.hp = Math.min(20, npc.hp + 4);
+    burst(npc.x, npc.y + 1.5, npc.z, 0xf0c070, 8);
+    await godReact(npc, "造物主从天而降赐给你一块面包。", "哇，造物主赐的面包！谢谢上帝！");
+    logEvent("🍞 造物主赐给 " + npc.short + " 一块面包。");
+  } else if (g === "mob") {
+    const types = ["zombie", "slime", "creeper"];
+    for (let i = 0; i < 3; i++) spawnMob(types[i], player);
+    logEvent("🧟 造物主召唤了僵尸、史莱姆和苦力怕降临附近！"); toast("🧟 野怪降临！");
+    if (npc) godReact(npc, "造物主突然在附近召唤出了僵尸、史莱姆和苦力怕！", null);
+  } else if (g === "lightning") {
+    const target = nearestMob(10) || npc;
+    const tx = target ? target.x : player.x + 3, tz = target ? target.z : player.z;
+    strikeLightning(tx, tz);
+    if (target && target.type) damageMob(target, 99, tx + 0.01, tz, "⚡ 天雷");
+    logEvent("🌩️ 造物主降下天雷" + (target ? "，劈中了 " + (target.type ? MOB_NAME[target.type] : target.short) : "") + "！");
+    if (target && !target.type) godReact(target, "造物主在你身边劈下一道闪电，震耳欲聋！", null);
+  } else if (g === "daynight") {
+    timeOfDay = isNight() ? 0.3 : 0.8;
+    logEvent("🌗 造物主切换天象 → " + (isNight() ? "深夜" : "白天")); toast(isNight() ? "🌙 夜幕降临，野怪变得更凶" : "☀️ 天亮了");
+  }
+};
+function nearestMob(maxD) { let b = null, bd = maxD; for (const m of mobs) { if (m.dead) continue; const d = Math.hypot(m.x - player.x, m.z - player.z); if (d < bd) { bd = d; b = m; } } return b; }
+async function godReact(npc, ev, fb) {
+  let reply = await callLuna(npc, ev, "这是造物主施展的神迹。");
+  if (!reply) reply = fb || fallbackReply(npc);
+  npc.memory.push({ role: "user", content: ev }, { role: "assistant", content: reply });
+  say(npc, reply, 6);
+  logEvent("🗨️ " + npc.short + "：「" + reply + "」");
+}
+let bolts = [];
+function strikeLightning(x, z) {
+  const y = getHeightAt(x, z);
+  const pts = []; let cx = x + (Math.random() - .5) * 2;
+  for (let yy = 40; yy >= y; yy -= 2) { pts.push(new THREE.Vector3(cx, yy, z)); cx += (Math.random() - .5) * 1.2; }
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xdff4ff, linewidth: 3 }));
+  scene.add(line); bolts.push({ line, life: 0.4 });
+  burst(x, y + 0.5, z, 0xaadfff, 24);
+  $("flash").style.transition = "none"; $("flash").style.opacity = 0.8; setTimeout(() => { $("flash").style.transition = "opacity .4s"; $("flash").style.opacity = 0; }, 60);
+}
+
+/* ---------------- simulation ---------------- */
+function tryMove(ent, dx, dz) {
+  const nx = ent.x + dx, nz = ent.z + dz;
+  if (!blocked(nx, ent.z, ent.y)) ent.x = nx;
+  if (!blocked(ent.x, nz, ent.y)) ent.z = nz;
+}
+function animateLimbs(o, walk, moving, dt) {
+  const u = o.userData; const s = moving ? Math.sin(walk) * 0.7 : 0;
+  u.legL.rotation.x += (s - u.legL.rotation.x) * Math.min(1, dt * 12);
+  u.legR.rotation.x += (-s - u.legR.rotation.x) * Math.min(1, dt * 12);
+  u.armL.rotation.x += (-s - u.armL.rotation.x) * Math.min(1, dt * 12);
+  if (!o.userData.attacking) u.armR.rotation.x += (s - u.armR.rotation.x) * Math.min(1, dt * 12);
+}
+const clock = new THREE.Clock();
+let nightSpawnT = 0, fpsAcc = 0, fpsN = 0, fps = 60;
+function update(dt) {
+  timeOfDay = (timeOfDay + dt * daySpeed) % 1;
+  const sh = sunHeight();
+  const daylight = Math.max(0, Math.min(1, (sh + 0.15) / 0.6));
+  const sky = skyNight.clone().lerp(skyDay, daylight);
+  if (daylight > 0 && daylight < 0.5) sky.lerp(skyDusk, (0.5 - daylight) * 0.8);
+  scene.background = sky; scene.fog.color.copy(sky);
+  sun.intensity = 0.25 + daylight * 1.5; hemi.intensity = 0.35 + daylight * 0.6;
+  sun.position.set(Math.cos(timeOfDay * 6.28) * 40, Math.max(5, sh * 60), 20);
+
+  // player movement (camera relative)
+  let ix = move.x, iy = move.y;
+  if (keys["w"] || keys["arrowup"]) iy -= 1; if (keys["s"] || keys["arrowdown"]) iy += 1;
+  if (keys["a"] || keys["arrowleft"]) ix -= 1; if (keys["d"] || keys["arrowright"]) ix += 1;
+  const il = Math.hypot(ix, iy);
+  let moving = false;
+  if (il > 0.12) {
+    const nx = ix / Math.max(1, il), ny = iy / Math.max(1, il);
+    const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw); // camera forward
+    const rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
+    const dx = fx * -ny + rx * nx, dz = fz * -ny + rz * nx;
+    const sp = 5.2 * dt;
+    tryMove(player, dx * sp, dz * sp);
+    const targetYaw = Math.atan2(dx, dz);
+    let d = ((targetYaw - player.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; player.yaw += d * Math.min(1, dt * 12);
+    player.walk += dt * 11; moving = true;
+  }
+  const py = getHeightAt(player.x, player.z);
+  player.y += (py - player.y) * Math.min(1, dt * 14);
+  player.obj.position.set(player.x, player.y, player.z); player.obj.rotation.y = player.yaw;
+  if (player.atk > 0) { player.atk -= dt; player.obj.userData.attacking = true; player.obj.userData.armR.rotation.x = -2.2 + (0.35 - player.atk) * 5; }
+  else player.obj.userData.attacking = false;
+  animateLimbs(player.obj, player.walk, moving, dt);
+  if (player.hurt > 0) player.hurt -= dt;
+  if (player.bubbleT > 0) { player.bubbleT -= dt; if (player.bubbleT <= 0) player.label.querySelector(".bubble").classList.remove("on"); }
+
+  // mobs
+  const night = isNight();
+  for (const m of mobs) {
+    if (m.dead) continue;
+    m.t += dt;
+    let tx = null, tz = null, targetEnt = null, bd = night ? 14 : 8;
+    const cand = [{ e: player, x: player.x, z: player.z }, ...npcObjs.map(n => ({ e: n, x: n.x, z: n.z }))];
+    for (const c of cand) { const d = Math.hypot(c.x - m.x, c.z - m.z); if (d < bd) { bd = d; tx = c.x; tz = c.z; targetEnt = c.e; } }
+    let sp = m.type === "slime" ? 1.6 : m.type === "creeper" ? 2.2 : 2.0; if (night) sp *= 1.35;
+    let dx = 0, dz = 0;
+    if (tx !== null && m.type !== "slime" || tx !== null) { dx = tx - m.x; dz = tz - m.z; }
+    else { if (Math.hypot(m.tx - m.x, m.tz - m.z) < 0.5 || Math.random() < dt * 0.2) { m.tx = m.x + (Math.random() - .5) * 10; m.tz = m.z + (Math.random() - .5) * 10; } dx = m.tx - m.x; dz = m.tz - m.z; sp *= 0.5; }
+    const l = Math.hypot(dx, dz) || 1;
+    let hop = 1;
+    if (m.type === "slime") { hop = Math.max(0, Math.sin(m.t * 4)) * 1.8; m.obj.scale.y = 1 - Math.max(0, -Math.sin(m.t * 4)) * 0.25; }
+    tryMove(m, dx / l * sp * hop * dt + m.kx * dt, dz / l * sp * hop * dt + m.kz * dt);
+    m.kx *= Math.max(0, 1 - dt * 6); m.kz *= Math.max(0, 1 - dt * 6);
+    m.yaw = Math.atan2(dx, dz);
+    const gy = getHeightAt(m.x, m.z);
+    m.y += (gy - m.y) * Math.min(1, dt * 12);
+    const jumpY = m.type === "slime" ? Math.max(0, Math.sin(m.t * 4)) * 0.6 : 0;
+    m.obj.position.set(m.x, m.y + jumpY, m.z); m.obj.rotation.y = m.yaw;
+    if (m.flash > 0) { m.flash -= dt; for (const p of m.obj.userData.parts) p.m.material.color.set(0xff4040); }
+    // creeper fuse
+    if (m.type === "creeper" && targetEnt) {
+      if (bd < 2.4) { m.fuse += dt; const on = Math.floor(m.fuse * 10) % 2 === 0; for (const p of m.obj.userData.parts) p.m.material.color.set(on ? 0xffffff : p.c); m.obj.scale.setScalar(1 + m.fuse * 0.15);
+        if (m.fuse > 1.5) { burst(m.x, m.y + 0.8, m.z, 0xdddddd, 30); logEvent("💥 苦力怕在 " + (targetEnt === player ? "造物主" : targetEnt.short) + " 身边炸开！");
+          for (const c of cand) { const d = Math.hypot(c.x - m.x, c.z - m.z); if (d < 4) { const ex = c.e; const kx = (c.x - m.x) / (d || 1), kz = (c.z - m.z) / (d || 1); if (ex === player) { player.hp = Math.max(1, player.hp - 4); player.hurt = .4; tryMove(player, kx * 2.5, kz * 2.5); } else { ex.kx = kx * 8; ex.kz = kz * 8; ex.hp = Math.max(1, ex.hp - 3); say(ex, "哎呀！苦力怕炸我！", 3); } } }
+          m.dead = true; scene.remove(m.obj); m.label.remove(); continue; } }
+      else { m.fuse = Math.max(0, m.fuse - dt); if (m.flash <= 0) for (const p of m.obj.userData.parts) p.m.material.color.copy(p.c); m.obj.scale.setScalar(1); }
+    } else if (m.flash <= 0 && m.type !== "creeper") for (const p of m.obj.userData.parts) p.m.material.color.copy(p.c);
+    else if (m.flash <= 0 && m.fuse <= 0) for (const p of m.obj.userData.parts) p.m.material.color.copy(p.c);
+    // contact damage
+    if (targetEnt && bd < 1.1 && m.type !== "creeper") {
+      m.hitCd = (m.hitCd || 0) - dt;
+      if (m.hitCd <= 0) { m.hitCd = 1.2;
+        if (targetEnt === player) { if (player.hurt <= 0) { player.hp = Math.max(1, player.hp - (night ? 2 : 1)); player.hurt = 0.4; } }
+        else { targetEnt.hp = Math.max(1, targetEnt.hp - 1); }
+      }
+    }
+    placeLabel(m.label, m.obj, m.type === "creeper" ? 2.2 : m.type === "slime" ? 1.3 : 2.2);
+  }
+  for (let i = mobs.length - 1; i >= 0; i--) if (mobs[i].dead) mobs.splice(i, 1);
+  if (night) { nightSpawnT += dt; if (nightSpawnT > 12 && mobs.length < 16) { nightSpawnT = 0; spawnMob(["zombie", "slime", "creeper"][Math.floor(Math.random() * 3)]); logEvent("🌙 夜色中又有一只野怪从野外冒了出来。"); } }
+  if (player.hp < 20 && !night) player.hp = Math.min(20, player.hp + dt * 0.3);
+
+  // NPCs
+  for (const n of npcObjs) {
+    n.timer -= dt;
+    let threat = null, td = 6;
+    for (const m of mobs) { const d = Math.hypot(m.x - n.x, m.z - n.z); if (d < td) { td = d; threat = m; } }
+    let dx = 0, dz = 0, sp = 1.8, movingN = false;
+    n.kx = (n.kx || 0) * Math.max(0, 1 - dt * 6); n.kz = (n.kz || 0) * Math.max(0, 1 - dt * 6);
+    if (threat && n.fighter) {
+      dx = threat.x - n.x; dz = threat.z - n.z; sp = 3;
+      if (td < 1.6) { n.atkCd = (n.atkCd || 0) - dt; if (n.atkCd <= 0) { n.atkCd = 1.0; damageMob(threat, 3, n.x, n.z, "🪓 " + n.short); if (Math.random() < .4) say(n, "怪物！吃俺一斧！", 3); } sp = 0; }
+    } else if (threat) {
+      dx = n.x - threat.x; dz = n.z - threat.z; sp = 3.2;
+      if (n.bubbleT <= 0 && Math.random() < dt * 0.5) say(n, n.id === "guard" ? "野怪来了！我明天真辞职！" : n.id === "conspiracy" ? "我就知道！野怪是外星人派来的！" : "快跑！有野怪！", 3);
+    } else if (n.state === "talk") {
+      dx = player.x - n.x; dz = player.z - n.z; sp = 0;
+      if (n.timer <= 0) n.state = "wander";
+    } else {
+      if (n.timer <= 0) { n.timer = 3 + Math.random() * 5; const home = n.spy ? 9 : 6; const a = Math.random() * 6.28, r = Math.random() * (n.id === "hao" ? 12 : 9); n.tx = Math.cos(a) * r; n.tz = Math.sin(a) * r; n.going = Math.random() > 0.25; }
+      if (n.going) { dx = n.tx - n.x; dz = n.tz - n.z; if (Math.hypot(dx, dz) < 0.4) sp = 0; }
+      else sp = 0;
+      n.sayCd -= dt;
+      if (n.sayCd <= 0) { n.sayCd = 14 + Math.random() * 14; if (n.bubbleT <= 0) say(n, fallbackReply(n), 5); }
+    }
+    const l = Math.hypot(dx, dz);
+    if (l > 0.05 && sp > 0) { tryMove(n, dx / l * sp * dt + n.kx * dt, dz / l * sp * dt + n.kz * dt); n.yaw = Math.atan2(dx, dz); n.walk += dt * 10; movingN = true; }
+    else { tryMove(n, n.kx * dt, n.kz * dt); if (l > 0.05) n.yaw = Math.atan2(dx, dz); }
+    const gy = getHeightAt(n.x, n.z); n.y += (gy - n.y) * Math.min(1, dt * 12);
+    n.obj.position.set(n.x, n.y, n.z); n.obj.rotation.y = n.yaw;
+    animateLimbs(n.obj, n.walk, movingN, dt);
+    if (n.bubbleT > 0) { n.bubbleT -= dt; if (n.bubbleT <= 0) n.label.querySelector(".bubble").classList.remove("on"); }
+    placeLabel(n.label, n.obj, 2.35);
+  }
+  placeLabel(player.label, player.obj, 2.6);
+
+  // particles
+  for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; p.vy -= 12 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; if (p.life <= 0) { scene.remove(p.m); particles.splice(i, 1); } }
+  for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.life -= dt; d.m.rotation.y += dt * 3; const dd = Math.hypot(d.m.position.x - player.x, d.m.position.z - player.z); if (dd < 1.2 || d.life <= 0) { scene.remove(d.m); drops.splice(i, 1); if (dd < 1.2) toast("✨ 捡到战利品"); } }
+  for (let i = bolts.length - 1; i >= 0; i--) { const b = bolts[i]; b.life -= dt; if (b.life <= 0) { scene.remove(b.line); bolts.splice(i, 1); } }
+  const fire = worldGroup.userData.fire; if (fire) fire.userData.flame.scale.setScalar(0.9 + Math.sin(performance.now() / 90) * 0.15);
+
+  // camera follow
+  const cd = camDist;
+  const cx = player.x + Math.sin(camYaw) * Math.cos(camPitch) * cd;
+  const cz = player.z + Math.cos(camYaw) * Math.cos(camPitch) * cd;
+  let cy = player.y + 1.4 + Math.sin(camPitch) * cd;
+  let terr = getHeightAt(cx, cz) + 1.2;
+  const cgx = Math.floor(cx + HALF), cgz = Math.floor(cz + HALF);
+  for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) for (let yy = 0; yy < 24; yy++) if (treeAt.has(key3(cgx + ox, yy, cgz + oz)) || extraAt.has(key3(cgx + ox, yy, cgz + oz))) terr = Math.max(terr, yy + 2.2);
+  if (cy < terr) cy = terr;
+  camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 8));
+  camera.lookAt(player.x, player.y + 1.3, player.z);
+
+  // HUD
+  const hearts = "❤️".repeat(Math.ceil(player.hp / 2));
+  $("stats").innerHTML = (night ? "🌙" : "☀️") + " 第" + day + "天 " + phaseName() + " · " + hearts + " " + Math.round(player.hp) + "/20 · 📍 " + player.x.toFixed(0) + ", " + player.y.toFixed(0) + ", " + player.z.toFixed(0) +
+    " · ⚔️" + player.kills + " 🧟" + mobs.length;
+}
+
+function resize() { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); }
+addEventListener("resize", resize);
+
+// demo placement for screenshot: put a couple of mobs in view
+function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, clock.getDelta());
+  update(dt);
+  renderer.render(scene, camera);
+  fpsAcc += dt; fpsN++;
+  if (fpsAcc > 1) { window.__fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+}
+camera.position.set(player.x + 3, player.y + 6, player.z + 9);
+$("loading").style.display = "none";
+loop();
+window.__world = { player, npcObjs, mobs, get drawCalls() { return renderer.info.render.calls; }, get seed() { return SEED; } };
 </script>
 </body>
 </html>
